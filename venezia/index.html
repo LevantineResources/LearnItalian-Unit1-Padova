@@ -2592,6 +2592,13 @@ const STORY_HOOKS = [];
    __gameManifest): { id, title, en?, done:<a rule on the save: { path:'a.b', eq? } | { lesson:n } | { lessonAtLeast:n } | { any | all:[…] }> }.
    A rule, not a function: the home screen reads the save without the unit's code. Venezia's: il pozzo, le maschere e i gatti, the roulette… */
 const SIDE_STORIES = [];
+/* DRIVE_EXTRAS: what else the home screen's Lesson test drive can start (ui/home.js driveSetup, kind 'extra'; the manifest's extras), pieces that are
+   neither a lesson, a quest, a tree node nor a side story (Venezia's: the branch endings, District 4's way in and sailing game, the gondola ride…):
+   { id, title, en?, district (a TREE district's id: listed in its group), after? (the id of a node or another extra of that group, or a lesson's
+   number: listed after it), before? (the same: listed before it; neither: at the group's end), soon?, drive() (the save set up as designer mode's
+   Mark as complete would, everything before the piece done; you where it starts: it may return a promise) }. Never counted (core/progress.js reads
+   SIDE_STORIES only). Each piece registers its own, from its own folder. */
+const DRIVE_EXTRAS = [];
 /* hooks(): the story beats' first (STORY_HOOKS), the skill tree's nodes with hooks of their own (core/tree.js treeHooks: open or done nodes;
    each guards itself), then the lessons', the quests', and the scripted conversations' (conversation/script.js CS_HOOK: only a conversation a
    script opened) */
@@ -24897,6 +24904,10 @@ Object.assign(window.__debug, {
   Object.assign(H, { markDone(){ const R = aRec(id); R.step = 'fatto'; R.shown = true; R.sc.at = R.sc.at || {}; Object.keys(CONVO_SCRIPTS[n.script].convos).filter(c => c !== 'domande').forEach(c => { R.sc.at[c] = 'done'; });
       if (id === 'notte66') R.read = R.read || 1; save(); },
     designerScreen(){ const R = aRec(id); R.shown = false; A_FLOW[id].complete(); } }); });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): the dinner at Bepi's, A4a marked complete as designer mode does (its
+   parents with it): the dinner due, Bepi and Toni at the flat; you at its door (the Ramo del Mondo Novo) */
+DRIVE_EXTRAS.push({ id:'a-cena', title:'La cena da Bepi', en:'Branch A’s reward: the dinner at Bepi’s flat (Toni pays)', district:1, after:'domani',
+  drive(){ designerNodeDone('arsenale', { inner:true, quiet:true }); return vzDriveAt('sanmarco', 'casa-bepi'); } });
 
 /* ===== units/venezia/tree/c-foto/common.js ===== */
 /* The Albero · branch C · Chi è l'uomo nella foto? (docs/lessons/venezia/tree-district-1.md; the nodes: docs/lessons/venezia/tree-c2-il-viso.md,
@@ -27607,6 +27618,10 @@ Object.assign(window.__debug, {
   b3Study(id){ const r = treeStudyRec(id); r.words = r.practice = true; save(); renderHUD(); return treeStudyDone(id); },
   b3Rule3:id => treeRule3().find(n => n.id === id),
 });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lina's party, B3a marked complete as designer mode does (L'album with it):
+   Sunday, the party ready (the table laid in the campiello); you by it */
+DRIVE_EXTRAS.push({ id:'b-festa', title:'La festa di Lina', en:'Branch B’s ending: Lina’s eightieth, and Nino walks in', district:1, after:'primoamore',
+  async drive(){ designerNodeDone(B3A_ID, { inner:true, quiet:true }); await vzDriveAt('sanmarco', 'festa'); vzBFestaProp(); vzBArrange(true); save(); } });
 
 /* ===== units/venezia/tree.js ===== */
 /* Unit 2 · Venezia: the skill tree's data (engine core/tree.js has the format and the rules; ui/tree.js the Albero page). The designer,
@@ -27753,8 +27768,20 @@ UNIT.treePlace = n => {
 /* a node picked on the home screen (the Lesson test drive, a replay: engine ui/home.js nodeDriveGo): you at its start, as its pin shows (treePinOf:
    its start while not begun), in its own city district (loaded first: vzGoDistrict; a load already under way, a lesson's set-up, is waited for);
    beside its start person when they stand there (as __debug.d2Go) */
+/* the Lesson test drive's extras too (engine core/registry.js DRIVE_EXTRAS: each piece registers its own, from its folder): vzDriveIdle() (a district's
+   load under way waited for: a lesson's Mark as complete may have started one), vzDriveTo(vzd) (that city district loaded), vzDriveAt(vzd, point, dy)
+   (and you at a named point, vzPoints(), or { x, y } from a function, dy metres south of it, facing north; dy < 0: north of it, facing south) */
+async function vzDriveIdle(){ for (let i = 0; i < 600 && VZD.loading; i++) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 50)); for (let i = 0; i < 600 && VZD.loading; i++) await new Promise(r => setTimeout(r, 50)); }
+async function vzDriveTo(vzd){ await vzDriveIdle(); if (VZD.id !== vzd && VZ_DISTRICT[vzd]){ await vzGoDistrict(vzd, {}, { fast:true }); await vzDriveIdle(); } return VZD.id === vzd; }
+async function vzDriveAt(vzd, point, dy = 1.2){
+  if (!(await vzDriveTo(vzd))) return false;
+  const q = typeof point === 'function' ? point() : vzPoints()[point]; if (!q) return false;
+  const P = VZ.snap(q.x, q.y + dy * VZ_M, 16), k = vzAreaAt(P.x, P.y);
+  __debug.go(k >= 0 ? VZ.areas[k].key : VZ.areas[0].key, P.x / VZ_TILE, P.y / VZ_TILE); __debug.place(P.x, P.y, { x:0, y:dy < 0 ? 1 : -1 }); cam.fx = undefined;
+  save(); renderHUD(); return true;
+}
 UNIT.treeGo = async n => {
-  const idle = async () => { for (let i = 0; i < 600 && VZD.loading; i++) await new Promise(r => setTimeout(r, 50)); };
+  const idle = vzDriveIdle;
   await idle();
   const pl = treePinOf(n).place || {}, vzd = pl.vzd || VZ_TREE_VZD[n.district] || 'sanmarco';
   if (VZD.id !== vzd && VZ_DISTRICT[vzd]){ await vzGoDistrict(vzd, {}, { fast:true }); await idle(); }
@@ -29995,6 +30022,10 @@ Object.assign(treeNode(D2A4B_ID).hooks, {
    visit (d2EndingBoth). soon:true: a "coming soon" toast the first time it is due. The builder: set soon:false and play it (a hook of the branch's). */
 d2Ending({ id:'d2-a-festa', branch:'a', doc:"a-festa", title:"La festa a Sant'Erasmo", en:"Branch A’s ending: the party on the farm (a Sunday lunch for the second A4)",
   after:['d2-a4a', 'd2-a4b'], soon:true });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): A4b marked complete as designer mode does (its parents and Lesson 5 with
+   it): the party due; you on the quay at the Rialto by the Gigia, Saturday at eight (festa.js d2afStart: the first visit from the quay) */
+DRIVE_EXTRAS.push({ id:'d2-a-festa', title:"La festa a Sant'Erasmo", en:'Branch A’s ending: the party on the farm', district:2, after:'d2-a4b',
+  async drive(){ designerNodeDone('d2-a4b', { inner:true, quiet:true }); await vzDriveTo('sanpolo'); d2afStart('d2-a4b'); await vzDriveIdle(); save(); } });
 
 /* ===== units/venezia/tree/d2-a-festa/festa.js ===== */
 /* District 2 · branch A's ending · La festa a Sant'Erasmo (the script: docs/lessons/venezia/scripts/d2/a-festa.md; not a tree node: tree-d2.js d2Ending).
@@ -32272,6 +32303,10 @@ Object.assign(window.__debug, {
    world shows it: the ad gone from the noticeboard, Lukas at the campo's bars, everyone at home. */
 d2Ending({ id:'d2-b-fine', branch:'b', doc:null, title:"La casa è salva", en:"Branch B’s ending: the flat saved (Giulia keeps her flat, Lukas has a home)",
   after:['d2-b4a', 'd2-b3b'], soon:false });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): B4a marked complete as designer mode does (its parents and Lesson 5 with
+   it): the ending's toast (branch.js d2bEndingToast, from onTreeDone); you at the noticeboard in Campo Santa Margherita, the world after it */
+DRIVE_EXTRAS.push({ id:'d2-b-fine', title:'La casa è salva', en:'Branch B’s ending: Giulia keeps her flat, Lukas has a home', district:2, after:'d2-b3b',
+  drive(){ designerNodeDone('d2-b4a', { inner:true, quiet:true }); return vzDriveAt('sanpolo', 'd2b-bacheca'); } });
 
 /* ===== units/venezia/tree/d2-c/branch.js ===== */
 /* District 2 · branch C (Il quadro scomparso, Margaret): the branch's shared logic (logic phase, before its nodes' files). Its save: S.d2c
@@ -34572,6 +34607,10 @@ Object.assign(window.__debug, { d2c4bAt:(step, o) => __debug.d2cAt('c4b', step, 
    visit (d2EndingBoth). Played by the branch's hooks (flow.js: the Accademia's door, once the painting is back). */
 d2Ending({ id:'d2-c-fine', branch:'c', doc:"c-fine", title:"La mostra", en:"Branch C’s ending: the exhibition opens, the painting back on the wall",
   after:['d2-c4a', 'd2-c4b'], soon:false });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): C4b marked complete as designer mode does (its parents and Lesson 5 with
+   it): the painting back, the exhibition due; you at the Accademia's door (flow.js d2cFineDoor: it opens on the exhibition) */
+DRIVE_EXTRAS.push({ id:'d2-c-fine', title:'La mostra', en:'Branch C’s ending: the exhibition opens, the painting back on the wall', district:2, after:'d2-c4b',
+  drive(){ designerNodeDone('d2-c4b', { inner:true, quiet:true }); return vzDriveAt('sanpolo', 'd2c-door', 0); } });
 
 /* ===== units/venezia/tree/d2-c-fine/content.js ===== */
 /* District 2 · branch C's ending · La mostra (the script: docs/lessons/venezia/scripts/d2/c-fine.md, approved as written): the script 'd2cfine'.
@@ -36380,6 +36419,10 @@ d3Ending({ id:'d3-a-quiz', branch:'a', doc:'a-quiz', title:"La serata del quiz",
   place:{ name:'il bacaro sulla Misericordia', vzd:'cannaregio', point:'door-bacaro' },
   outcomes:['vinta: your team’s photo goes up on the wall (kept, in the album)', 'persa: theirs goes on the wall'],
   soon:false });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lesson 6 and A2–A4 marked complete as designer mode does (debug.js
+   d3aqAt): the quiz due; you at the bacaro's door on the Misericordia */
+DRIVE_EXTRAS.push({ id:'d3-a-quiz', title:'La serata del quiz', en:'Branch A’s ending: quiz night at Ernesto’s, the bridges tiebreaker', district:3, after:'d3-a4',
+  async drive(){ await vzDriveIdle(); designerNodeDone('v6', { quiet:true }); await vzDriveIdle(); __debug.d3aqAt(); await __debug.d3aGo('bacaro'); save(); } });
 
 /* ===== units/venezia/tree/d3-a-quiz/content.js ===== */
 /* District 3 · branch A's ending · La serata del quiz (the script: docs/lessons/venezia/scripts/d3/a-quiz.md, with the designer's notes of 26 Nov: Toni's
@@ -39573,6 +39616,10 @@ d3Ending({ id:'d3-b-fine', branch:'b', doc:'b-fine-san-michele', title:"San Mich
   place:{ name:'le Fondamente Nove, then San Michele', vzd:'cannaregio', point:'poi-p17' },
   outcomes:[],
   soon:false });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lesson 6 and the three B4s marked complete as designer mode does (the
+   branch's debug.js d3bAt('fine', 'nove')): San Michele due; you by the boatman at the Fondamente Nove */
+DRIVE_EXTRAS.push({ id:'d3-b-fine', title:'San Michele', en:'Branch B’s ending: the three postcards’ stamps, the boatman’s ticket to San Michele', district:3, after:'d3-b4c',
+  async drive(){ await vzDriveIdle(); designerNodeDone('v6', { quiet:true }); await vzDriveIdle(); await __debug.d3bAt('fine', 'nove'); save(); } });
 
 /* ===== units/venezia/tree/d3-b-fine/content.js ===== */
 /* District 3 · branch B's ending · San Michele: the words, the cards, the script (docs/lessons/venezia/scripts/d3/b-fine-san-michele.md, with the designer's notes of 26 Nov:
@@ -41710,6 +41757,10 @@ d3Ending({ id:'d3-c-fine', branch:'c', doc:'c-fine-salute', title:"La Festa dell
   place:{ name:'la Salute: the votive bridge from Santa Maria del Giglio', vzd:'sanpolo', point:'poi-p26' },
   outcomes:['he walks over the bridge with Irene', 'he doesn’t'],
   soon:true });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lesson 6 and C2–C3a–C4a marked done (Davide asked her: the branch's
+   debug.js d3cAt('fine', 'start')): the Festa due; you by Ester's bench in the Ghetto (her button: To the Festa) */
+DRIVE_EXTRAS.push({ id:'d3-c-fine', title:'La Festa della Salute', en:'Branch C’s ending: 21 November, the bridge of boats to the Salute', district:3, after:'d3-c3b',
+  async drive(){ await vzDriveIdle(); designerNodeDone('v6', { quiet:true }); await vzDriveIdle(); __debug.d3cAt('fine', 'start', { via:'c4a', asked:'davide' }); __debug.d3cHere('l6-ester'); save(); } });
 
 /* ===== units/venezia/tree/d3-c-fine/content.js ===== */
 /* District 3 · branch C's ending · La Festa della Salute (the script: docs/lessons/venezia/scripts/d3/c-fine-salute.md, with the designer's notes of 26 Nov:
@@ -49045,6 +49096,11 @@ Object.assign(window.__debug, {
   d4vEnd:() => d4vEnd(),
   d4vRide:() => { const s = d4vStopNear(); return s ? d4vRide(s) : false; },
 });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lesson 6 and District 3's gate (its level-2 nodes) marked complete as
+   designer mode does; the way in at its start (d4vJump 'start'): Margaret by the hotel with her idea, you beside her in San Marco */
+DRIVE_EXTRAS.push({ id:'d4-via', title:'La via per la Giudecca', en:'The way in: Margaret’s idea, Alvise’s friend with a boat, line 2 to the Molino Stucky', district:4, before:7,
+  async drive(){ await vzDriveIdle(); designerNodeDone('v6', { quiet:true }); await vzDriveIdle();
+    ['d3-a2', 'd3-b2', 'd3-c2'].forEach(id => designerNodeDone(id, { inner:true, quiet:true })); await __debug.d4vAt('start'); save(); } });
 
 /* ===== units/venezia/story/d4-cantiere/people.js ===== */
 /* District 4 · the boatyard's people (the script: a2-il-cantiere.md): la signora Fosca Fortunato (64, the owner: Lei, all through District 4), Momi
@@ -50554,6 +50610,13 @@ Object.assign(window.__debug, {
   d4gSheet:() => d4gSheet(),
   d4gDock(){ if (VZD.id !== 'giudecca') return null; const p = d4DockSpot('giudecca'); if (!p) return null; __debug.place(p.x, p.y + 0.6 * VZ_M); player.face = { x:0, y:-1 }; return { x:Math.round(p.x), y:Math.round(p.y) }; },
 });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lesson 7 marked complete as designer mode does (the way in with it:
+   v7Prep), you at the yard's dock. Il giro in barca: the first ride due (E: the morning, Fosca's lesson, the ride); Un giro con Fosca · Il record:
+   the first ride done (step 'rode': the Fortuna yours), the dock's chart open (the replay with Fosca, Momi's record, the islands) */
+const d4gDrive = async step => { await vzDriveIdle(); designerMarkDone(7, { quiet:true }); await vzDriveIdle(); if (VZD.id !== 'giudecca') await vzDriveTo('giudecca');
+  __debug.d4gAt(step); __debug.d4gDock(); save(); if (step === 'rode') d4gSheet(); };
+DRIVE_EXTRAS.push({ id:'d4-giro', title:'Il giro in barca', en:'The sailing game: follow Fosca round the basin, then the Fortuna is yours', district:4, after:7, drive:() => d4gDrive('due') },
+  { id:'d4-giro-replay', title:'Un giro con Fosca · Il record', en:'The sailing game again (with Fosca, or Momi’s time) from the yard’s dock', district:4, after:'d4-giro', drive:() => d4gDrive('rode') });
 
 /* ===== units/venezia/designer.js ===== */
 /* Venezia's part of designer mode (engine core/designer.js; docs/unit-2-venezia.md, "Designer mode"). A release build replaces this file
@@ -50874,7 +50937,7 @@ function worldBoot(){
 /* the Lesson test drive: the item picked set up with everything before it done (designer mode's Mark as complete: core/designer.js, so not in a
    release build, whose home screen has no such card). A lesson: from its start, the lessons before it skipped (as slotReplay); a quest: every
    lesson done (core/designer.js replayAllLessons; the unit's free play: UNIT.freePlay()), the quest open, you at its place; a node: its parents
-   (and what it continues) marked complete (replayOpenNode), you at its start in its own district (nodeDriveGo), the Albero at it; a side story: its own set-up (SIDE_STORIES[i].drive(): the unit's, what comes before it done, you at its start). */
+   (and what it continues) marked complete (replayOpenNode), you at its start in its own district (nodeDriveGo), the Albero at it; a side story: its own set-up (SIDE_STORIES[i].drive(): the unit's, what comes before it done, you at its start); an extra (kind 'extra': DRIVE_EXTRAS[i].drive(), the same, never counted). */
 function driveSetup(D){
   $('#nameInput').value = sanitizeName(D.name || '') || 'Alex';
   const done = what => { save(); setTimeout(() => toast(`<b>Lesson test drive</b> · ${what}: everything before it done. Apart from your save files; never counted.`), 1300); return true; };
@@ -50895,11 +50958,13 @@ function driveSetup(D){
     if (n) nodeDriveGo(n);
     return done(n ? `◆ ${esc(n.title)}` : 'a node');
   }
-  if (D.kind === 'side'){
-    const st = SIDE_STORIES.find(x => x.id === D.id);
-    if (st && st.drive) st.drive();
+  if (D.kind === 'side' || D.kind === 'extra'){
+    const st = (D.kind === 'side' ? SIDE_STORIES : DRIVE_EXTRAS).find(x => x.id === D.id);
+    const seen = () => { if (D.kind === 'extra' && typeof treeTutorSeen === 'function') treeTutorSeen(); };      // (an extra: never the Albero's tutorial over it, as a node)
+    let r; if (st && st.drive){ try { r = st.drive(); } catch (e){ console.error(e); } }
+    seen(); Promise.resolve(r).catch(e => console.error(e)).then(() => { seen(); save(); renderHUD(); });      // (an extra's set-up may wait for a district's load)
     save();
-    return done(st ? esc(st.title) : 'a side story');
+    return done(st ? esc(st.title) : D.kind === 'side' ? 'a side story' : 'a piece');
   }
   return done('nothing');
 }
@@ -50914,6 +50979,9 @@ window.__gameManifest = () => ({
   nodes:treeNodes().map(n => ({ id:n.id, title:n.title, parent:n.parent || null, depth:n.depth, district:n.district, lesson:n.lesson || null,
     quest:n.quest || null, continues:n.continues || null, lessonNo:n.lessonNo || null, soon:!!(n.soon || n.placeholder) })),      // (lessonNo: a core node that will be a lesson, not built yet)
   side:SIDE_STORIES.map(s => ({ id:s.id, title:s.title, en:s.en || '', done:s.done, drive:typeof s.drive === 'function', soon:!!s.soon })),      // (soon: a stub, not counted)
+  /* the Lesson test drive's extras (core/registry.js DRIVE_EXTRAS: never counted), each in its district's group after its node */
+  extras:DRIVE_EXTRAS.map(x => ({ id:x.id, title:x.title, en:x.en || '', district:x.district, after:x.after === undefined ? null : x.after, before:x.before === undefined ? null : x.before,
+    drive:typeof x.drive === 'function', soon:!!x.soon })),
   replayNodes:typeof replayOpenNode === 'function',
   /* the home screen's two test saves: the Lesson test drive needs designer mode's Mark as complete (not in a release build); the open world the
      unit's UNIT.openWorld (else a new game) */
@@ -59051,6 +59119,11 @@ Object.assign(window.__debug, {
     C.ev.forEach(q => { if (q.leg < e.leg || (q.leg === e.leg && q.zl < e.zl)){ q.done = true; q.called = true; q.judged = true; q.started = true; } }); G.sight = null; G.opts = []; G.turn = null; G.recover = null;
     G.leg = e.leg; const lead = k === 'sight' ? 0 : k === 'turn' ? 3.3 * GZ.V : k === 'oe' ? 38 + GZ.BOW : GZ.LEAD * GZ.V + GZ.BOW; G.pos = e.z - lead - ahead * GZ.V; return G.pos; },
 });
+/* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): the ride, Lesson 2 marked complete (the rides open: giroOpen); you
+   beside the gondolier at the Molo's station (his chat offers Un giro in gondola) */
+DRIVE_EXTRAS.push({ id:'giro-gondola', title:'Il giro in gondola', en:'The gondola mini-game, from any landing once Lesson 2 is done', district:1, after:2,
+  drive(){ designerMarkDone(2, { quiet:true });
+    return vzDriveAt('sanmarco', () => { const n = NPC.gondoliere; return n && n.x > -900 ? { x:n.x, y:n.y } : vzPoints()['stop-sanmarco']; }, -1.2); } });
 
 /* ===== units/venezia/world/d1places.js ===== */
 /* District 1's places (the designer, 14 Nov; docs/venezia-san-marco.md "As built (District 1's places)", docs/venezia-world.md "The

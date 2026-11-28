@@ -2172,6 +2172,13 @@ const STORY_HOOKS = [];
    __gameManifest): { id, title, en?, done:<a rule on the save: { path:'a.b', eq? } | { lesson:n } | { lessonAtLeast:n } | { any | all:[…] }> }.
    A rule, not a function: the home screen reads the save without the unit's code. Venezia's: il pozzo, le maschere e i gatti, the roulette… */
 const SIDE_STORIES = [];
+/* DRIVE_EXTRAS: what else the home screen's Lesson test drive can start (ui/home.js driveSetup, kind 'extra'; the manifest's extras), pieces that are
+   neither a lesson, a quest, a tree node nor a side story (Venezia's: the branch endings, District 4's way in and sailing game, the gondola ride…):
+   { id, title, en?, district (a TREE district's id: listed in its group), after? (the id of a node or another extra of that group, or a lesson's
+   number: listed after it), before? (the same: listed before it; neither: at the group's end), soon?, drive() (the save set up as designer mode's
+   Mark as complete would, everything before the piece done; you where it starts: it may return a promise) }. Never counted (core/progress.js reads
+   SIDE_STORIES only). Each piece registers its own, from its own folder. */
+const DRIVE_EXTRAS = [];
 /* hooks(): the story beats' first (STORY_HOOKS), the skill tree's nodes with hooks of their own (core/tree.js treeHooks: open or done nodes;
    each guards itself), then the lessons', the quests', and the scripted conversations' (conversation/script.js CS_HOOK: only a conversation a
    script opened) */
@@ -31885,7 +31892,7 @@ function worldBoot(){
 /* the Lesson test drive: the item picked set up with everything before it done (designer mode's Mark as complete: core/designer.js, so not in a
    release build, whose home screen has no such card). A lesson: from its start, the lessons before it skipped (as slotReplay); a quest: every
    lesson done (core/designer.js replayAllLessons; the unit's free play: UNIT.freePlay()), the quest open, you at its place; a node: its parents
-   (and what it continues) marked complete (replayOpenNode), you at its start in its own district (nodeDriveGo), the Albero at it; a side story: its own set-up (SIDE_STORIES[i].drive(): the unit's, what comes before it done, you at its start). */
+   (and what it continues) marked complete (replayOpenNode), you at its start in its own district (nodeDriveGo), the Albero at it; a side story: its own set-up (SIDE_STORIES[i].drive(): the unit's, what comes before it done, you at its start); an extra (kind 'extra': DRIVE_EXTRAS[i].drive(), the same, never counted). */
 function driveSetup(D){
   $('#nameInput').value = sanitizeName(D.name || '') || 'Alex';
   const done = what => { save(); setTimeout(() => toast(`<b>Lesson test drive</b> · ${what}: everything before it done. Apart from your save files; never counted.`), 1300); return true; };
@@ -31906,11 +31913,13 @@ function driveSetup(D){
     if (n) nodeDriveGo(n);
     return done(n ? `◆ ${esc(n.title)}` : 'a node');
   }
-  if (D.kind === 'side'){
-    const st = SIDE_STORIES.find(x => x.id === D.id);
-    if (st && st.drive) st.drive();
+  if (D.kind === 'side' || D.kind === 'extra'){
+    const st = (D.kind === 'side' ? SIDE_STORIES : DRIVE_EXTRAS).find(x => x.id === D.id);
+    const seen = () => { if (D.kind === 'extra' && typeof treeTutorSeen === 'function') treeTutorSeen(); };      // (an extra: never the Albero's tutorial over it, as a node)
+    let r; if (st && st.drive){ try { r = st.drive(); } catch (e){ console.error(e); } }
+    seen(); Promise.resolve(r).catch(e => console.error(e)).then(() => { seen(); save(); renderHUD(); });      // (an extra's set-up may wait for a district's load)
     save();
-    return done(st ? esc(st.title) : 'a side story');
+    return done(st ? esc(st.title) : D.kind === 'side' ? 'a side story' : 'a piece');
   }
   return done('nothing');
 }
@@ -31925,6 +31934,9 @@ window.__gameManifest = () => ({
   nodes:treeNodes().map(n => ({ id:n.id, title:n.title, parent:n.parent || null, depth:n.depth, district:n.district, lesson:n.lesson || null,
     quest:n.quest || null, continues:n.continues || null, lessonNo:n.lessonNo || null, soon:!!(n.soon || n.placeholder) })),      // (lessonNo: a core node that will be a lesson, not built yet)
   side:SIDE_STORIES.map(s => ({ id:s.id, title:s.title, en:s.en || '', done:s.done, drive:typeof s.drive === 'function', soon:!!s.soon })),      // (soon: a stub, not counted)
+  /* the Lesson test drive's extras (core/registry.js DRIVE_EXTRAS: never counted), each in its district's group after its node */
+  extras:DRIVE_EXTRAS.map(x => ({ id:x.id, title:x.title, en:x.en || '', district:x.district, after:x.after === undefined ? null : x.after, before:x.before === undefined ? null : x.before,
+    drive:typeof x.drive === 'function', soon:!!x.soon })),
   replayNodes:typeof replayOpenNode === 'function',
   /* the home screen's two test saves: the Lesson test drive needs designer mode's Mark as complete (not in a release build); the open world the
      unit's UNIT.openWorld (else a new game) */
