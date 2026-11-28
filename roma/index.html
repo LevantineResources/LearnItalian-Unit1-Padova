@@ -295,6 +295,8 @@ ul.albero li.lv-2 > ul{padding-top:46px}
 .al-lead{position:absolute;right:100%;top:0;bottom:0;display:flex;align-items:center}
 .al-lead-n{display:flex}
 .al-lead-link{display:block;width:26px;height:0;border-top:2px solid var(--cobalto)}
+.al-trail{position:absolute;left:100%;top:0;bottom:0;display:flex;align-items:center}
+.al-trail .al-lead-link.tl-locked{border-top-color:rgba(28,61,143,.3)}
 .al-lead-n.tl-locked + .al-lead-link{border-top-color:rgba(28,61,143,.3)}
 ul.albero li.lv-2 > ul::before{height:46px}
 .al-wrap{position:relative}
@@ -393,7 +395,7 @@ ul.albero li.lv-2 > ul::before{height:46px}
   ul.albero ul, ul.albero li.lv-2 > ul{padding:0 0 0 16px;margin-left:12px}
   ul.albero li{display:block;padding:10px 0 0}
   ul.albero > li{padding-top:0}
-  .al-core{display:block} .al-lead{position:static;display:block} .al-lead-n{display:block;margin-bottom:10px} .al-lead-link{display:none}
+  .al-core{display:block} .al-lead{position:static;display:block} .al-lead-n{display:block;margin-bottom:10px} .al-trail{position:static;display:block} .al-trail .al-lead-n{margin:10px 0 0} .al-lead-link{display:none}
   ul.albero li::before, ul.albero li::after, ul.albero ul::before{display:none}
   ul.albero ul > li::after{display:block;content:'';position:absolute;left:-16px;top:0;bottom:0;width:0;height:auto;border:0;border-left:2px solid var(--al-line);border-radius:0;margin:0}
   ul.albero ul > li:last-child::after{bottom:auto;height:34px}
@@ -2216,6 +2218,20 @@ function askHooks(name, ...args){
   for (const h of hooks()){ if (typeof h[name] !== 'function') continue; const r = h[name](...args); if (r !== undefined && r !== null && r !== false) return r; }
   return null;
 }
+/* the hooks' order and who claims whom, for authors and tests (nothing calls it in play; Venezia: docs/venezia-world.md, "Story hooks and
+   wrappers: the order"): window.__storyHooks() → { order:[STORY_HOOKS' names (h.story), first first], clashes:[{ npc, by:[{ hook, scene }] }] }:
+   the people two or more hooks place (sceneOf, asked as every frame asks it: no side effects) right now; the first one wins (askHooks). A clash
+   is not a bug by itself (a follower is everywhere), but a new one after a change, between two pieces' hooks, is worth a look. */
+window.__storyHooks = () => {
+  const name = (h, i) => h.story || (h.tree ? 'tree:' + h.tree : '') || ((Object.entries(LESSON_HOOKS).find(([, v]) => v === h) || [])[0] ? 'lesson:' + Object.entries(LESSON_HOOKS).find(([, v]) => v === h)[0] : '#' + i);
+  const hs = hooks(), clashes = [];
+  NPCS.forEach(n => {
+    const by = [];
+    hs.forEach((h, i) => { if (typeof h.sceneOf !== 'function') return; let r; try { r = h.sceneOf(n); } catch (e){ r = 'error: ' + e.message; } if (r !== undefined && r !== null && r !== false) by.push({ hook:name(h, i), scene:r }); });
+    if (by.length > 1) clashes.push({ npc:n.id, by });
+  });
+  return { order:STORY_HOOKS.map((h, i) => name(h, i)), clashes };
+};
 /* every hook that has it, in order (not the first answer: a per-frame hook, tick(dt), that each lesson runs for itself) */
 function hooksEach(name, ...args){ for (const h of hooks()) if (typeof h[name] === 'function') h[name](...args); }
 
@@ -4955,8 +4971,8 @@ $('#btnTypeDict').onclick = () => { openDict(); setTimeout(() => $('#dictSearch'
    Heard and used (the rule of three until 16 Nov; csRule3(spec, words, { except, carried, study })): for each of a node's new words, the NPC lines
    on the conversation's main path that contain it (heard), the signs (read), the answers that need it (used: every accepted answer has it); a What
    next? counts its options' least (pick 'one') or their sum (pick 'all'); open questions are not counted (optional). Each word heard ≥ 1 and used
-   ≥ 1 in the story (the designer, 16 Nov: "asking for 3 repeats of a word … feels odd, stifled and unnatural": no forced repetition); the study
-   page's practice is the other use (counted, studied, not required). Tests: __dbg().script; core/tree.js treeRule3(). */
+   ≥ 1 (the designer, 16 Nov: "asking for 3 repeats of a word … feels odd, stifled and unnatural": no forced repetition): in the story, or in the
+   study page's practice, the other use (counted, studied; o.studyUse: a lesson's practice, a node's study page: core/tree.js). Tests: __dbg().script; core/tree.js treeRule3(). */
 const CONVO_SCRIPTS = {};
 var CS_HOOK = null;
 const CS_REPEAT = new Set(['ancora una volta', 'ancora una volta per favore', 'può ripetere', 'puoi ripetere']);
@@ -5851,7 +5867,7 @@ function csRule3(spec, words, o = {}){
     return { it:f.w.it, heard, read, story:used, studied, used:used + studied, asked };
   });
   const except = o.except || [], max = Math.floor((o.share === undefined ? 0.2 : o.share) * words.length + 1e-9);
-  res.forEach(r => { r.exempt = except.includes(r.it); r.ok = r.heard + r.read >= 1 && (r.exempt || r.story >= 1 || (o.studyUse && r.studied >= 1)); });      // (o.studyUse: a lesson, whose practice is a use of its own)
+  res.forEach(r => { r.exempt = except.includes(r.it); r.ok = r.heard + r.read >= 1 && (r.exempt || r.story >= 1 || (o.studyUse && r.studied >= 1)); });      // (o.studyUse: the practice is a use of its own: a lesson's, a node's study page)
   const fails = res.filter(r => !r.ok).map(r => `${r.it}: heard ${r.heard}${r.read ? ' + read ' + r.read : ''}, used ${r.story} in the story${r.studied ? ' (+ the study page)' : ''}${r.exempt ? ' (exempt)' : ''}`);
   if (except.length > max) fails.push(`${except.length} exceptions, more than ${Math.round((o.share || 0.2) * 100)}% of ${words.length} (${max})`);
   except.filter(x => !words.some(w => w.it === x)).forEach(x => fails.push(`the exception ${x} is not one of the words`));
@@ -8078,9 +8094,9 @@ const GR_PERSON = Object.fromEntries(GR_PERSONS.map(x => [x.p, x]));
 /* what a form's English must start with (the lint), and the subject pronouns a player may type in front */
 const GR_EN = { io:/^I\b/, tu:/^you \(friend\)|\(to a friend\)$/, Lei:/^you \(polite\)|\(polite\)$/, lui:/^(he \/ she|he|she|it)\b/, noi:/^we\b/, voi:/^you \(all\)/, loro:/^they\b/ };
 const GR_PRON = { io:['io'], tu:['tu'], Lei:['lei'], lui:['lui', 'lei'], noi:['noi'], voi:['voi'], loro:['loro'] };
-const GR_MOODS = { present:'Present', conditional:'Would like · conditional', imperative:'Commands · imperative', past:'Past · passato prossimo', imperfect:'Was doing · imperfetto' };
+const GR_MOODS = { present:'Present', conditional:'Would like · conditional', imperative:'Commands · imperative', past:'Past · passato prossimo', imperfect:'Was doing · imperfetto', future:'Will do · futuro' };
 /* the past (Lessons 13–14): a form with g ('m' / 'f') says who did it, so the essere participle's ending can be checked (è andato / è andata) */
-const GR_MOOD_TAG = { imperative:'a command', conditional:'conditional', past:'passato prossimo', imperfect:'imperfetto' };
+const GR_MOOD_TAG = { imperative:'a command', conditional:'conditional', past:'passato prossimo', imperfect:'imperfetto', future:'futuro' };
 const GR_ROUNDS = [8, 12, 15];
 let GR_ROUND = 12;
 
@@ -10035,7 +10051,11 @@ Object.assign(window.__debug, { boardTap:name => boardClick(name, 'tap'), boardT
      main lesson n; its words are then the chapter's Vocabolario once it has one) | lessonNo? (n: a core node that will be lesson n, while the
      lesson isn't built: drawn as Lezione n, done in the save like any node) | quest? (a quest id: done when the quest is),
      continues? (a node of an earlier district: part 2 opens only once part 1 is done), soon? (true or html: "Coming soon", its task
-     is not written yet), placeholder? (true: a stand-in for the designer's later content) }.
+     is not written yet), placeholder? (true: a stand-in for the designer's later content), needs? (a function → an English line (html) while
+     the node must wait for something that is not a node, else falsy: a lock of its own, kind 'needs'; Venezia's Lesson 8 waits for the islands),
+     trail? (a core node without branches drawn in a row AFTER the core node with them: ui/tree.js; a district's last lesson) }.
+   A district may have gate? (a function (D) → { done, total, open, ids, pips?:[{ title, on }], note? (html) }: its own rule for the gate in
+     place of levels 1–2; Venezia's District 4: two nodes done on each island).
    The rules (treeLint(), tests/venezia/tree.js): unique ids; a strict chain (every parent exists, in the same district, one level up);
    depth ≤ TREE_MAX_DEPTH; continues names a node of an earlier district; sibling branches share no words.
 
@@ -10072,6 +10092,7 @@ function treeLockedBy(n){
   if (n.parent){ const p = treeNode(n.parent); if (!treeIsDone(p)) return { kind:'parent', node:p }; }
   else if (!dz && !treeDistrictOpen(n.district)){ const i = TREE.findIndex(D => D.id === n.district); return { kind:'district', district:TREE[i - 1] || null }; }
   if (n.continues){ const c = treeNode(n.continues); if (!treeIsDone(c)) return { kind:'continues', node:c }; }
+  if (!dz && typeof n.needs === 'function'){ let w = null; try { w = n.needs(n); } catch (e){ w = null; } if (w) return { kind:'needs', line:String(w) }; }      // (before the lesson's lock: what it waits for in the story is the line to show)
   if (!dz && n.lesson && S.lesson < n.lesson) return { kind:'lesson', n:n.lesson };
   return null;
 }
@@ -10082,6 +10103,7 @@ function treeDistrictOpen(id){ if (designerSkip('open')) return true; const i = 
 /* the gate: levels 1 and 2 of a district → { done, total, open, ids } */
 function treeGate(id){
   const D = treeDistrict(id); if (!D) return null;
+  if (typeof D.gate === 'function'){ const g = D.gate(D); if (g) return g; }      // (a district's own rule: core/tree.js above)
   const ns = D.nodes.filter(n => n.depth <= TREE_GATE_DEPTH), done = ns.filter(treeIsDone).length;
   return { done, total:ns.length, open:ns.length > 0 && done === ns.length, ids:ns.map(n => n.id) };
 }
@@ -10121,7 +10143,7 @@ function treeDone(id, o = {}){
   if (!o.quiet){
     const gate = !gateWas && treeGateOpen(n.district), D = treeDistrict(n.district);
     toast(`<b>Albero · ${esc(n.title)}</b> done!` + (opened.length ? ` Now open: ${opened.map(x => `<i>${esc(x.title)}</i>`).join(' and ')}.` : '')
-      + (gate && D ? ` <b>Per il prossimo sestiere: ${treeGate(D.id).total}/${treeGate(D.id).total}</b>${D.next ? `: ${esc(D.next)} opens` : ''}.` : ''));
+      + (gate && D ? ` <b>${esc(D.gateLabel || 'Per il prossimo sestiere')}: ${treeGate(D.id).total}/${treeGate(D.id).total}</b>${D.gateOpens ? `: ${esc(D.gateOpens)}` : D.next ? `: ${esc(D.next)} opens` : ''}.` : ''));
   }
   unitHook('onTreeDone', n, opened);
   hooksEach('onTreeDone', n, opened);
@@ -10229,10 +10251,12 @@ function treeStudyAnswers(n){
   return ((n.study || {}).exercises || []).map(ex => ex.type === 'mc' || (ex.type === 'listen' && ex.it) ? (ex.opts || [])[ex.a] : ex.type === 'order' || ex.type === 'type' ? ex.answer : null).filter(x => typeof x === 'string');
 }
 
-/* heard and used (once the rule of three) for every node with a script: [{ id, title, words:[{ it, heard, read, story, studied, used, ok, exempt }], fails, carried }] */
+/* heard and used (once the rule of three) for every node with a script: [{ id, title, words:[{ it, heard, read, story, studied, used, ok, exempt }], fails, carried }].
+   A node with a study page: its practice is a word's other use, as a lesson's is (studyUse: a word heard in the story and used only in the practice is fine) */
 function treeRule3(){
   return treeNodes().filter(n => n.script && typeof CONVO_SCRIPTS !== 'undefined' && CONVO_SCRIPTS[n.script]).map(n => {
-    const r = csRule3(CONVO_SCRIPTS[n.script], n.words || [], { except:(n.rule3 || {}).except, carried:(n.rule3 || {}).carried, study:treeStudyAnswers(n) });
+    const study = treeStudyAnswers(n);
+    const r = csRule3(CONVO_SCRIPTS[n.script], n.words || [], { except:(n.rule3 || {}).except, carried:(n.rule3 || {}).carried, study, studyUse:study.length > 0 });
     return { id:n.id, title:n.title, ...r };
   });
 }
@@ -10310,11 +10334,11 @@ function renderTree(){
   const g = treeGate(D.id), roots = D.nodes.filter(n => !n.parent);
   /* several core nodes (a district's lessons: Venezia's District 2, Lessons 4 and 5): those without branches are drawn in a row before the one
      with them, joined by a line (the branches hang under the last) */
-  const lead = roots.filter(n => !treeChildren(n.id).length), main = roots.filter(n => treeChildren(n.id).length);
-  const rootsHTML = lead.length && main.length === 1 ? treeLi(main[0], lead) : roots.map(n => treeLi(n)).join('');
+  const lead = roots.filter(n => !treeChildren(n.id).length && !n.trail), trail = roots.filter(n => !treeChildren(n.id).length && n.trail), main = roots.filter(n => treeChildren(n.id).length);
+  const rootsHTML = (lead.length || trail.length) && main.length === 1 ? treeLi(main[0], lead, trail) : roots.map(n => treeLi(n)).join('');
   const chips = TREE.length > 1 ? `<div class="al-districts" role="group" aria-label="Districts">${TREE.map((x, i) => { const on = treeDistrictOpen(x.id);
     return `<button data-al-district="${x.id}" aria-pressed="${x.id === D.id}" ${on ? '' : 'disabled title="Opens at the gate of the district before"'}>${i + 1} · ${esc(x.title)}${on ? '' : ' ' + TREE_LOCK}</button>`; }).join('')}</div>` : '';
-  const pips = g.ids.map(id => `<i class="${treeIsDone(treeNode(id)) ? 'on' : ''}" title="${esc(treeNode(id).title)}"></i>`).join('');
+  const pips = (g.pips || g.ids.map(id => ({ on:treeIsDone(treeNode(id)), title:treeNode(id).title }))).map(q => `<i class="${q.on ? 'on' : ''}" title="${esc(q.title)}"></i>`).join('');
   const nextName = D.next ? `<i>${esc(D.next)}</i>` : 'the next district';
   sheet.innerHTML = `
     ${hbHead({ title:`L'albero · <em>${esc(D.title)}</em>`, tabs:hbTabs() })}
@@ -10323,8 +10347,8 @@ function renderTree(){
       ${treeTutorHTML()}
       ${chips}
       <div class="al-gate${g.open ? ' met' : ''}">
-        <div class="al-gate-row"><b class="al-gate-t">Per il prossimo sestiere: ${g.done}/${g.total}</b><span class="al-pips" aria-hidden="true">${pips}</span></div>
-        <p class="note">${g.open ? `<b>Gate met!</b> ${nextName} can open. The deeper nodes here stay open for you.`
+        <div class="al-gate-row"><b class="al-gate-t">${esc(D.gateLabel || 'Per il prossimo sestiere')}: ${g.done}/${g.total}</b><span class="al-pips" aria-hidden="true">${pips}</span></div>
+        <p class="note">${g.note ? g.note : g.open ? `<b>Gate met!</b> ${nextName} can open. The deeper nodes here stay open for you.`
           : `Finish levels 1 and 2 (the lesson at the top and the nodes right under it) to open ${nextName}. The deeper nodes stay open after that.`}</p>
         ${unitHook('treeGateNote', D, g) || ''}
       </div>
@@ -10357,7 +10381,7 @@ function treeGateLine(){
   const D = treeCurDistrict(), g = D ? treeGate(D.id) : null, el = document.createElement('div');
   el.className = 'al-gate-line' + (g && g.open ? ' met' : ''); el.style.top = Math.round(a + 21 - top) + 'px';
   el.style.right = 'auto'; el.style.width = wrap.scrollWidth + 'px';      // (across the whole tree, not only the part in view: a tree wider than its box keeps its label whole)
-  el.innerHTML = `<span>${g && g.open ? '✓ ' : '↑ '}Per il prossimo sestiere · ${g ? g.done + '/' + g.total : ''}</span>`;
+  el.innerHTML = `<span>${g && g.open ? '✓ ' : '↑ '}${esc((D && D.gateLabel) || 'Per il prossimo sestiere')} · ${g ? g.done + '/' + g.total : ''}</span>`;
   wrap.appendChild(el);
   /* the label in the widest gap between the connectors that cross the line (the level-2 cards' middles) */
   const wl = wrap.getBoundingClientRect().left - wrap.scrollLeft;
@@ -10365,10 +10389,12 @@ function treeGateLine(){
   let best = [0, 0]; for (let i = 1; i < edges.length; i++) if (edges[i] - edges[i - 1] > best[1] - best[0]) best = [edges[i - 1], edges[i]];
   const sp = el.firstChild; sp.style.left = Math.round((best[0] + best[1]) / 2 - sp.offsetWidth / 2) + 'px';
 }
-function treeLi(n, lead = []){
+/* lead: core nodes drawn in a row before n (District 2's Lesson 4); trail: after it (a district's last lesson, node.trail: Venezia's Lesson 8) */
+function treeLi(n, lead = [], trail = []){
   const kids = treeChildren(n.id), st = treeState(n);
-  const card = lead.length ? `<div class="al-core"><span class="al-lead">${lead.map(x => `<span class="al-lead-n tl-${treeState(x)}">${treeCard(x)}</span><i class="al-lead-link" aria-hidden="true"></i>`).join('')}</span>${treeCard(n)}</div>` : treeCard(n);
-  return `<li class="tl-${st} lv-${n.depth}">${card}${kids.length ? `<ul>${kids.map(treeLi).join('')}</ul>` : ''}</li>`;
+  const tr = trail.length ? `<span class="al-trail">${trail.map(x => `<i class="al-lead-link tl-${treeState(x)}" aria-hidden="true"></i><span class="al-lead-n tl-${treeState(x)}">${treeCard(x)}</span>`).join('')}</span>` : '';
+  const card = lead.length || trail.length ? `<div class="al-core">${lead.length ? `<span class="al-lead">${lead.map(x => `<span class="al-lead-n tl-${treeState(x)}">${treeCard(x)}</span><i class="al-lead-link" aria-hidden="true"></i>`).join('')}</span>` : ''}${treeCard(n)}${tr}</div>` : treeCard(n);
+  return `<li class="tl-${st} lv-${n.depth}">${card}${kids.length ? `<ul>${kids.map(k => treeLi(k)).join('')}</ul>` : ''}</li>`;
 }
 function treeMeter(n, cls = ''){
   const s = treeStrength(n); if (!s) return '';
@@ -10435,6 +10461,7 @@ function renderTreePanel(){
     const why = treeLockedBy(n);
     const line = why.kind === 'parent' ? `Opens when you finish <b><i>${esc(why.node.title)}</i></b>, the node above it (Livello ${why.node.depth}).`
       : why.kind === 'continues' ? `Part 2: opens once you have done <b><i>${esc(why.node.title)}</i></b>${treeDistrict(why.node.district) ? ` (${esc(treeDistrict(why.node.district).title)})` : ''}.`
+      : why.kind === 'needs' ? why.line
       : why.kind === 'lesson' ? `Opens with <b>Lezione ${why.n}${LESSONS[why.n - 1] ? ` · <i>${esc(LESSONS[why.n - 1].title)}</i>` : ''}</b>${why.n > 1 ? `, after Lezione ${why.n - 1}` : ''}.`
       : `Opens at the gate of ${why.district ? `<b>${esc(why.district.title)}</b>` : 'the district before'}: levels 1 and 2 done there.`;
     const go = why.node ? `<button class="btn primary" data-al-go="${esc(why.node.id)}">Go to <i>${esc(why.node.title)}</i></button>` : '';
@@ -10954,7 +10981,7 @@ window.__gameManifest = () => ({
   lessons:LESSONS.map((L, i) => ({ n:i + 1, title:L.title, done:[DONE_TUTS[i + 1] || (hookFor(i + 1) || {}).doneTut].filter(Boolean), placeholder:!!L.placeholder }))
     .filter(L => !L.placeholder).map(({ placeholder, ...L }) => L),
   quests:QUESTS.map(q => ({ id:q.id, n:q.n, title:q.title_it })),
-  districts:TREE.map(D => D.id),
+  districts:TREE.map(D => D.id), districtNames:TREE.map(D => D.title || ''),      // (the names: the home screen's test drive groups by district)
   nodes:treeNodes().map(n => ({ id:n.id, title:n.title, parent:n.parent || null, depth:n.depth, district:n.district, lesson:n.lesson || null,
     quest:n.quest || null, continues:n.continues || null, lessonNo:n.lessonNo || null, soon:!!(n.soon || n.placeholder) })),      // (lessonNo: a core node that will be a lesson, not built yet)
   side:SIDE_STORIES.map(s => ({ id:s.id, title:s.title, en:s.en || '', done:s.done, drive:typeof s.drive === 'function', soon:!!s.soon })),      // (soon: a stub, not counted)
@@ -11080,8 +11107,8 @@ function blocked(x, y, r, ignoreNpc, from){
   for (const c of sc.C){ const gn = Math.hypot(x - c.x, y - c.y) - c.r - r; if (gn < 0 && out(gn, from ? Math.hypot(from.x - c.x, from.y - c.y) - c.r - r : 0)) return true; }
   for (const o of sc.R){ const gn = rectGap(o, x, y) - r; if (gn < 0 && out(gn, from ? rectGap(o, from.x, from.y) - r : 0)) return true; }
   if (sc.tiles && tileHit(sc.tiles, x, y, r, from, out)) return true;          // (a tile map's solid tiles: world/tilemap.js)
-  if (!ignoreNpc) for (const n of activeNpcs()){
-    if (!npcObstacle(n)) continue;
+  if (!ignoreNpc) for (const n of BLOCK_NPCS || activeNpcs()){
+    if (!BLOCK_NPCS && !npcObstacle(n)) continue;
     const gn = Math.hypot(x - n.x, y - n.y) - r - 16;
     if (gn < 0 && out(gn, from ? Math.hypot(from.x - n.x, from.y - n.y) - r - 16 : 0)) return true;
   }
@@ -11171,7 +11198,14 @@ function steerMove(dx, dy, sp){
 }
 
 /* tap-to-walk pathfinding: A* on a 20px grid of walkable cells, then smoothed */
+/* walkGrid's people in the way, worked out once for the whole grid (not once per cell: activeNpcs() asks every NPC's sceneOf of every hook,
+   and a big map's chunk has thousands of cells: Venezia's Piazza froze the page for a minute at Lesson 2's table) */
+let BLOCK_NPCS = null;
 function walkGrid(){
+  BLOCK_NPCS = activeNpcs().filter(npcObstacle);
+  try { return walkGridNow(); } finally { BLOCK_NPCS = null; }
+}
+function walkGridNow(){
   const B = scene().pathBox, ox = B ? B.x : 0, oy = B ? B.y : 0;      // (a big map's chunk: only its box, world/tilemap.js)
   const G = 20, cols = Math.ceil((B ? B.w : sceneW()) / G), rows = Math.ceil((B ? B.h : sceneH()) / G), g = new Uint8Array(cols * rows);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) g[r * cols + c] = blocked(ox + c * G + 10, oy + r * G + 10, 14) || inAvoid(ox + c * G + 10, oy + r * G + 10, 12) ? 0 : 1;
@@ -15372,6 +15406,7 @@ function vzDog(g, p, t, dir){
     g.fillStyle = shade(coat, 0.2); ell(g, 0, -18, 3.4, 2.6); g.fill();
     g.fillStyle = '#1b1210'; circ(g, 0, -19, 1.4); g.fill(); circ(g, -2.5, -22.5, 0.9); g.fill(); circ(g, 2.5, -22.5, 0.9); g.fill();
     if (p.collar){ g.strokeStyle = p.collar; g.lineWidth = 2; g.beginPath(); g.arc(0, -17, 5.6, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); }
+    if (p.scarf) vzDogScarf(g, p.scarf, 0, -15.5, true);
     g.strokeStyle = coat; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(6, -4); g.quadraticCurveTo(13, -6 + wag * 4, 12, -12 + wag * 3); g.stroke(); g.lineCap = 'butt';
     return;
   }
@@ -15391,6 +15426,16 @@ function vzDog(g, p, t, dir){
   g.fillStyle = ears; ell(g, hx - 2, hy - 1, 2.4, 4.4, 0.4); g.fill();
   g.fillStyle = '#1b1210'; circ(g, hx + 8.4, hy + 1, 1.3); g.fill(); circ(g, hx + 2.6, hy - 1.6, 0.9); g.fill();
   if (p.collar){ g.fillStyle = p.collar; g.fillRect(hx - 4, hy + 3.5, 5, 2); g.fillStyle = '#f4c430'; circ(g, hx - 1.5, hy + 6, 1.3); g.fill(); }
+  if (p.scarf) vzDogScarf(g, p.scarf, hx - 2, hy + 4.5, false);
+}
+/* a knitted scarf round a dog's neck (Biscuit's, District 4: Wilma's on Sant'Elena, the Venezia colours: tree-d4.js d4Scarf; p.scarf: true or [colours]):
+   stripes of orange, green and black, the knot and an end hanging down */
+const VZ_DOG_SCARF = ['#e8742a', '#2f7a3a', '#1b1b1b'];
+function vzDogScarf(g, sc, x, y, front){
+  const C = Array.isArray(sc) ? sc : VZ_DOG_SCARF;
+  for (let i = 0; i < 6; i++){ g.fillStyle = C[i % C.length]; g.fillRect(x - 5 + i * 1.7, y - 1.4, 1.8, 3); }
+  /* the end hanging down (the front: in the middle; the side: behind the head) */
+  for (let i = 0; i < 3; i++){ g.fillStyle = C[i % C.length]; g.fillRect(front ? x - 1 + i * 0.2 : x - 4, y + 1.4 + i * 1.6, 2.4, 1.7); }
 }
 
 /* ===== units/roma/render/city.js ===== */

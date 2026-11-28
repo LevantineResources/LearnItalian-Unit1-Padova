@@ -50910,7 +50910,7 @@ window.__gameManifest = () => ({
   lessons:LESSONS.map((L, i) => ({ n:i + 1, title:L.title, done:[DONE_TUTS[i + 1] || (hookFor(i + 1) || {}).doneTut].filter(Boolean), placeholder:!!L.placeholder }))
     .filter(L => !L.placeholder).map(({ placeholder, ...L }) => L),
   quests:QUESTS.map(q => ({ id:q.id, n:q.n, title:q.title_it })),
-  districts:TREE.map(D => D.id),
+  districts:TREE.map(D => D.id), districtNames:TREE.map(D => D.title || ''),      // (the names: the home screen's test drive groups by district)
   nodes:treeNodes().map(n => ({ id:n.id, title:n.title, parent:n.parent || null, depth:n.depth, district:n.district, lesson:n.lesson || null,
     quest:n.quest || null, continues:n.continues || null, lessonNo:n.lessonNo || null, soon:!!(n.soon || n.placeholder) })),      // (lessonNo: a core node that will be a lesson, not built yet)
   side:SIDE_STORIES.map(s => ({ id:s.id, title:s.title, en:s.en || '', done:s.done, drive:typeof s.drive === 'function', soon:!!s.soon })),      // (soon: a stub, not counted)
