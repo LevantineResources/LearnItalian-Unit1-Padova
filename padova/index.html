@@ -6362,7 +6362,12 @@ let S = FRESH();
    one line, and tests/run.js fails a line with "complete…: false". */
 const DBG_FIELDS = [];
 const dbgField = (name, fn) => { const i = DBG_FIELDS.findIndex(f => f[0] === name); if (i >= 0) DBG_FIELDS[i] = [name, fn]; else DBG_FIELDS.push([name, fn]); };
+let DBG_ACT = null;      // (during __dbg(): activeNpcs() worked out once, for every field: it costs a few ms a call in a big unit)
 window.__dbg = () => {
+  DBG_ACT = null; DBG_ACT = activeNpcs();
+  try { return dbgSnap(); } finally { DBG_ACT = null; }
+};
+const dbgSnap = () => {
   const o = { scene:S.scene, lesson:S.lesson, tut:S.tut, me:[Math.round(player.x), Math.round(player.y)],
     npcs:Object.fromEntries(activeNpcs().map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
   const order = UNIT.dbgOrder || [], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
@@ -6411,7 +6416,7 @@ const frozen = () => introOpen || dialogOpen || modalOpen || traveling || pickOp
    scene, or the unit's start scene. */
 const sceneOf = n => askHooks('sceneOf', n) || defaultSceneOf(n);
 const defaultSceneOf = n => unitHook('defaultScene', n) || n.scene || UNIT.start.scene;
-const activeNpcs = () => NPCS.filter(n => sceneOf(n) === S.scene && (!n.lesson || S.lesson >= n.lesson) && !(n.hideFrom && S.lesson >= n.hideFrom) && npcAround(n));
+const activeNpcs = () => DBG_ACT ? DBG_ACT.slice() : NPCS.filter(n => sceneOf(n) === S.scene && (!n.lesson || S.lesson >= n.lesson) && !(n.hideFrom && S.lesson >= n.hideFrom) && npcAround(n));
 /* followers walk the player's trail: the unit's (UNIT.follower(): Padova's Mark and Bruno), or whoever a lesson's
    follower() hook returns (an NPC or an id: Lesson 11's Lucia) */
 const hookFollower = () => { const f = askHooks('follower'); return f ? (typeof f === 'string' ? NPC[f] : f) : null; };

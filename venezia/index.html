@@ -6918,7 +6918,12 @@ let S = FRESH();
    one line, and tests/run.js fails a line with "complete…: false". */
 const DBG_FIELDS = [];
 const dbgField = (name, fn) => { const i = DBG_FIELDS.findIndex(f => f[0] === name); if (i >= 0) DBG_FIELDS[i] = [name, fn]; else DBG_FIELDS.push([name, fn]); };
+let DBG_ACT = null;      // (during __dbg(): activeNpcs() worked out once, for every field: it costs a few ms a call in a big unit)
 window.__dbg = () => {
+  DBG_ACT = null; DBG_ACT = activeNpcs();
+  try { return dbgSnap(); } finally { DBG_ACT = null; }
+};
+const dbgSnap = () => {
   const o = { scene:S.scene, lesson:S.lesson, tut:S.tut, me:[Math.round(player.x), Math.round(player.y)],
     npcs:Object.fromEntries(activeNpcs().map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])) };
   const order = UNIT.dbgOrder || [], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
@@ -6967,7 +6972,7 @@ const frozen = () => introOpen || dialogOpen || modalOpen || traveling || pickOp
    scene, or the unit's start scene. */
 const sceneOf = n => askHooks('sceneOf', n) || defaultSceneOf(n);
 const defaultSceneOf = n => unitHook('defaultScene', n) || n.scene || UNIT.start.scene;
-const activeNpcs = () => NPCS.filter(n => sceneOf(n) === S.scene && (!n.lesson || S.lesson >= n.lesson) && !(n.hideFrom && S.lesson >= n.hideFrom) && npcAround(n));
+const activeNpcs = () => DBG_ACT ? DBG_ACT.slice() : NPCS.filter(n => sceneOf(n) === S.scene && (!n.lesson || S.lesson >= n.lesson) && !(n.hideFrom && S.lesson >= n.hideFrom) && npcAround(n));
 /* followers walk the player's trail: the unit's (UNIT.follower(): Padova's Mark and Bruno), or whoever a lesson's
    follower() hook returns (an NPC or an id: Lesson 11's Lucia) */
 const hookFollower = () => { const f = askHooks('follower'); return f ? (typeof f === 'string' ? NPC[f] : f) : null; };
@@ -35229,7 +35234,7 @@ window.__d3aEval = src => eval(src);      // (the builder's probe: the bundle's 
    o.step: a step of its own, its node begun), __debug.d3aTalk(id) (that person's conversation, as E), __debug.d3aGo(where) (beside a place of the branch,
    its district loaded first: 'bacaro' | 'squero' | 'riva' | 'pieta' | 'orto' | 'ghetto'; a promise). */
 dbgField('d3a', () => {
-  const R = S.d3a || {}, who = id => { const n = NPC[id]; return n ? { scene:sceneOf(n), here:activeNpcs().includes(n), x:Math.round(n.x), y:Math.round(n.y), seated:!!n.seated } : null; };
+  const R = S.d3a || {}, act = new Set(activeNpcs()), who = id => { const n = NPC[id]; return n ? { scene:sceneOf(n), here:act.has(n), x:Math.round(n.x), y:Math.round(n.y), seated:!!n.seated } : null; };
   return { nodes:Object.fromEntries(D3A_ORDER.map(k => [k, { step:d3aStep(k), state:k === 'quiz' ? null : (d3aNode(k) ? treeState(d3aId(k)) : null), begun:k === 'quiz' ? null : treeBegun(d3aId(k)), ...JSON.parse(JSON.stringify(d3aPeek(k) || {})) }])),
     team:R.team || null, teamName:d3aTeamName(), list:!!R.list, listOn:d3aListOn(), ans:{ ...(R.ans || {}) }, cards:Object.keys(R.cards || {}), scene:S.scene, district:VZD.id,
     spot:D3A.spot, spotNear:(d3aSpotNear() || {}).s ? d3aSpotNear().s.id : null, log:D3A.log.slice(-30), bepi:who('bepi'), toni:who('toni'),
@@ -45721,11 +45726,11 @@ Object.assign(window.__debug, { rhythmAuto:(on = true) => { D4SE_RHY.auto = !!on
    __debug.d4seAt(k, step) (k's node begun at a step, the nodes it needs done first), __debug.d4seHere(where) ('campetto' | 'campanile' | 'osteria' (the door) |
    'dentro' (inside) | 'stadio' | 'riva' | 'dock' | a named point), __debug.d4seTalk(id), __debug.d4seShort(on) (the partitella's one-minute game). */
 const D4SE_TEST = { short:false };
-dbgField('d4se', () => { const R = d4sePeek() || {};
+dbgField('d4se', () => { const R = d4sePeek() || {}, act = new Set(activeNpcs());   // (activeNpcs() once: a few ms a call)
   return { on:d4seOn(), here:d4seHere(), steps:Object.fromEntries(D4SE_KEYS.map(k => [k, d4seStep(k)])), states:Object.fromEntries(D4SE_KEYS.map(k => [k, d4seState(k)])),
     begun:Object.fromEntries(D4SE_KEYS.map(k => [k, treeBegun(D4SE_ID[k])])), game:R.calcio ? R.calcio.game || null : null, bells:R.campane ? R.campane.rounds || null : null, match:R.partita ? R.partita.said || null : null,
     margaret:R.margaret ? { partA:!!R.margaret.partA, partB:!!R.margaret.partB, ready:!!R.margaret.ready } : null, landed:!!R.landed, cards:{ ...(R.cards || {}) }, log:D4SE.log.slice(-16), done:D4SE.done.slice(),
-    people:Object.fromEntries(['margaret', 'biscuit', ...D4SE_PEOPLE].map(id => { const n = NPC[id]; return [id, n ? { scene:sceneOf(n), at:[Math.round(n.x), Math.round(n.y)], here:activeNpcs().includes(n) } : null]; })),
+    people:Object.fromEntries(['margaret', 'biscuit', ...D4SE_PEOPLE].map(id => { const n = NPC[id]; return [id, n ? { scene:sceneOf(n), at:[Math.round(n.x), Math.round(n.y)], here:act.has(n) } : null]; })),
     soon:D4SE.soon ? D4SE.soon.id : null, game_on:D4SE_GAME.on, scarf:d4Scarf(), canLeave:d4CanLeave('santelena'), isleDone:d4seIsleDone(), count:d4IsleCount('santelena'), scene:S.scene, light:S.vzLight || 'day' }; });
 const D4SE_PLACES = { campetto:['poi-p5', 0, 2.2], campanile:['poi-p2', 0, 3.4], osteria:['door-se-osteria', 0, 1.2], stadio:['door-se-stadio', 0, 1.4], riva:['poi-p14', 0, 1.6], dock:['d4-dock', 0, 0] };
 Object.assign(window.__debug, {
@@ -50613,7 +50618,7 @@ Object.assign(window.__debug, {
 /* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): Lesson 7 marked complete as designer mode does (the way in with it:
    v7Prep), you at the yard's dock. Il giro in barca: the first ride due (E: the morning, Fosca's lesson, the ride); Un giro con Fosca · Il record:
    the first ride done (step 'rode': the Fortuna yours), the dock's chart open (the replay with Fosca, Momi's record, the islands) */
-const d4gDrive = async step => { await vzDriveIdle(); designerMarkDone(7, { quiet:true }); await vzDriveIdle(); if (VZD.id !== 'giudecca') await vzDriveTo('giudecca');
+const d4gDrive = async step => { await vzDriveIdle(); vzDriveLesson(7, { quiet:true }); await vzDriveIdle(); if (VZD.id !== 'giudecca') await vzDriveTo('giudecca');
   __debug.d4gAt(step); __debug.d4gDock(); save(); if (step === 'rode') d4gSheet(); };
 DRIVE_EXTRAS.push({ id:'d4-giro', title:'Il giro in barca', en:'The sailing game: follow Fosca round the basin, then the Fortuna is yours', district:4, after:7, drive:() => d4gDrive('due') },
   { id:'d4-giro-replay', title:'Un giro con Fosca · Il record', en:'The sailing game again (with Fosca, or Momi’s time) from the yard’s dock', district:4, after:'d4-giro', drive:() => d4gDrive('rode') });
@@ -50742,6 +50747,10 @@ const vzDriveSide = {
     vzAfterLoad(() => { Promise.resolve(__debug.cpGo('casino')).then(() => save()); }); },
 };
 SIDE_STORIES.forEach(s => { if (vzDriveSide[s.id]) s.drive = vzDriveSide[s.id]; });
+
+/* the Lesson test drive's extras (DRIVE_EXTRAS: the gondola, the sailing game) mark a lesson done through this: a release build empties this file,
+   and its stub has no designerMarkDone, but it has no test drive either, so their drive() never runs there */
+function vzDriveLesson(n, o){ return designerMarkDone(n, o); }
 
 /* ===== engine/ui/menu.js ===== */
 /* Reset dialog and header button wiring. */
@@ -55975,7 +55984,7 @@ function vzGateCheck(dt){
   if (!VZ_CITY[S.scene] || frozen() || VZ_GATE.push) return;
   for (const g of VZ.gates){
     const gap = rectGap(g, player.x, player.y) - 14;
-    if (gap > 4) continue;
+    if (gap > 12) continue;      // (12 px: a walk stops a whole step short of a wall, up to 12 px at 18 fps; at 4 a slow frame rate left you pressing at the gate, unanswered)
     const cx = g.x + g.w / 2, cy = g.y + g.h / 2, ax = player.x - cx, ay = player.y - cy;
     const v = g.side === 'E' ? [1, 0] : g.side === 'W' ? [-1, 0] : g.side === 'S' ? [0, 1] : g.side === 'N' ? [0, -1] : Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)];
     VZ_GATE.last = g.poi; VZ_GATE.n++;
@@ -59122,7 +59131,7 @@ Object.assign(window.__debug, {
 /* the home screen's Lesson test drive (engine core/registry.js DRIVE_EXTRAS): the ride, Lesson 2 marked complete (the rides open: giroOpen); you
    beside the gondolier at the Molo's station (his chat offers Un giro in gondola) */
 DRIVE_EXTRAS.push({ id:'giro-gondola', title:'Il giro in gondola', en:'The gondola mini-game, from any landing once Lesson 2 is done', district:1, after:2,
-  drive(){ designerMarkDone(2, { quiet:true });
+  drive(){ vzDriveLesson(2, { quiet:true });
     return vzDriveAt('sanmarco', () => { const n = NPC.gondoliere; return n && n.x > -900 ? { x:n.x, y:n.y } : vzPoints()['stop-sanmarco']; }, -1.2); } });
 
 /* ===== units/venezia/world/d1places.js ===== */
