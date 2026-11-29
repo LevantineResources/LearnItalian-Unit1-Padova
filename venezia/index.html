@@ -253,7 +253,7 @@ kbd{font:700 12px var(--body);background:var(--carta);color:var(--notte);border-
 .hb-al-btn.has-new::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--rosso);border:2px solid var(--carta)}
 .tabs .hb-al-btn.hb-point{background:var(--giallo);color:var(--notte);border-radius:8px 8px 0 0;border-bottom-color:var(--notte);animation:alPulse 1.4s ease-in-out infinite}
 @keyframes alPulse{0%,100%{box-shadow:0 0 0 3px rgba(244,185,40,.85)}50%{box-shadow:0 0 0 8px rgba(244,185,40,.3)}}
-@media (prefers-reduced-motion: reduce){ .tabs .hb-al-btn.hb-point{animation:none;box-shadow:0 0 0 4px rgba(244,185,40,.85)} }
+@media (prefers-reduced-motion: reduce){ .tn.next{animation:none} .tabs .hb-al-btn.hb-point{animation:none;box-shadow:0 0 0 4px rgba(244,185,40,.85)} }
 .hb-point-line{position:fixed;top:0;left:0;width:max-content;max-width:270px;white-space:normal;text-align:left;background:var(--notte);color:#fffdf8;font-weight:600;font-size:13.5px;line-height:1.35;padding:7px 11px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.28);z-index:6;pointer-events:none;letter-spacing:0;text-transform:none}
 .hb-point-line::before{content:'';position:absolute;top:-6px;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--notte)}
 .hb-point-line b{color:var(--giallo)}
@@ -307,6 +307,8 @@ ul.albero li.lv-2 > ul::before{height:46px}
 .tn{display:flex;flex-direction:column;gap:3px;width:200px;height:170px;overflow:hidden;text-align:left;background:#fffdf8;border:2px solid var(--cobalto);border-radius:12px;padding:8px 11px 9px;cursor:pointer;font:inherit;color:var(--inchiostro);box-shadow:0 3px 0 rgba(15,34,96,.35);transition:transform .12s}
 .tn:hover{transform:translateY(-2px)}
 .tn:focus-visible, .tn.sel{outline:3px solid var(--rosso);outline-offset:2px}
+.tn.next{outline:3px solid var(--giallo);outline-offset:3px;animation:al-next 1.6s ease-in-out 3}      /* the next node, shown after one is done (ui/tree.js TREEUI.focus) */
+@keyframes al-next{50%{outline-offset:7px}}
 .tn-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .tn-lv{color:var(--rosso)}
 .tn-st{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 7px;background:var(--giallo);color:var(--notte);letter-spacing:.06em}
@@ -2297,6 +2299,11 @@ body.phonecam .tpad .tp-act,body.phonecam .tpad .tp-phone,body.phonecam .tpad .t
 .bd-k-d2briga .bd-svg,.bd-k-d2bnome .bd-svg,.bd-k-d2bcosa .bd-svg,.bd-k-d2bspunta .bd-svg,.bd-k-d2bfirma .bd-svg{display:none}
 .bd-k-d2briga .bd-tag{position:absolute;inset:0;transform:none;left:0;bottom:auto;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;background:none;border:0;box-shadow:none;padding:0 .2em;
         color:#24324a;font:400 1.22em/1.1 'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive}
+/* (the playtest of 28 Nov: the lines wrapped past their row and wrote over each other) a line fits its row: at most two lines of its height (40cqh),
+   a long line's two rows within its width (6.2cqw), clipped rather than spilt; on a phone the sheet is shown bigger while it is being written */
+.bd-k-d2briga{container-type:size;overflow:hidden}
+.bd-k-d2briga .bd-tag{font-size:min(1.6em,40cqh,6.2cqw);line-height:1.1;overflow:hidden}
+@media (max-width:860px){ #dialog.with-photo .ph-wrap:has(.bd-k-d2briga) .ph-img{max-height:min(30vh,260px)} }
 .bd-k-d2bnome{background:#fff7c2;border:2px solid #b8a03a;border-radius:4px;box-shadow:0 2px 3px rgba(40,25,10,.3)}
        .bd-k-d2bnome .bd-tag{position:absolute;inset:0;transform:none;left:0;bottom:auto;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;color:#2e5a8a;font:800 1em/1 'Segoe Print','Comic Sans MS',cursive}
 .bd-k-d2bcosa[data-bd="piatti"]{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2070%22%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%2240%22%20ry%3D%228%22%20fill%3D%22%23b8b0a0%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2254%22%20rx%3D%2238%22%20ry%3D%229%22%20fill%3D%22%23fffdf6%22%20stroke%3D%22%237fa8c9%22%20stroke-width%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2254%22%20rx%3D%2222%22%20ry%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23c9b8a0%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2246%22%20rx%3D%2238%22%20ry%3D%229%22%20fill%3D%22%23fffdf6%22%20stroke%3D%22%237fa8c9%22%20stroke-width%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2246%22%20rx%3D%2222%22%20ry%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23c9b8a0%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2238%22%20rx%3D%2238%22%20ry%3D%229%22%20fill%3D%22%23fffdf6%22%20stroke%3D%22%237fa8c9%22%20stroke-width%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2238%22%20rx%3D%2222%22%20ry%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23c9b8a0%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2230%22%20rx%3D%2238%22%20ry%3D%229%22%20fill%3D%22%23fffdf6%22%20stroke%3D%22%237fa8c9%22%20stroke-width%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2230%22%20rx%3D%2222%22%20ry%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23c9b8a0%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2222%22%20rx%3D%2238%22%20ry%3D%229%22%20fill%3D%22%23fffdf6%22%20stroke%3D%22%237fa8c9%22%20stroke-width%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2222%22%20rx%3D%2222%22%20ry%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23c9b8a0%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M30%2014%20q6%20-10%2014%20-4%22%20stroke%3D%22%23c9a46a%22%20stroke-width%3D%223%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2216%22%20r%3D%224%22%20fill%3D%22%23d8343f%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
@@ -3454,7 +3461,7 @@ const VZ_SKETCHES = {
 /* ===== (generated from assets/venezia/pictures/) ===== */
 /* generated by scripts/build.js from assets/venezia/pictures/: the picture cards' images (a file each, loaded by relative URL) and the photos' regions */
 Object.assign(PICTURES, {"album-1953":"pictures/album-1953.svg","banco-acqua":"pictures/banco-acqua.svg","banco-nives":"pictures/banco-nives.svg","d2a-cartello":"pictures/d2a-cartello.svg","d2a-cucina":"pictures/d2a-cucina.svg","d2a-libro":"pictures/d2a-libro.svg","d2a-lista-000":"pictures/d2a-lista-000.svg","d2a-lista-001":"pictures/d2a-lista-001.svg","d2a-lista-010":"pictures/d2a-lista-010.svg","d2a-lista-011":"pictures/d2a-lista-011.svg","d2a-lista-100":"pictures/d2a-lista-100.svg","d2a-lista-101":"pictures/d2a-lista-101.svg","d2a-lista-110":"pictures/d2a-lista-110.svg","d2a-lista-111":"pictures/d2a-lista-111.svg","d2a-listino":"pictures/d2a-listino.svg","d2a-moneta":"pictures/d2a-moneta.svg","d2a-ricetta":"pictures/d2a-ricetta.svg","d2a-topa":"pictures/d2a-topa.svg","d2a-torta":"pictures/d2a-torta.svg","d2b-altana":"pictures/d2b-altana.svg","d2b-annuncio-1":"pictures/d2b-annuncio-1.svg","d2b-annuncio-2":"pictures/d2b-annuncio-2.svg","d2b-annuncio-nuovo":"pictures/d2b-annuncio-nuovo.svg","d2b-ingresso-2024":"pictures/d2b-ingresso-2024.svg","d2b-inventario":"pictures/d2b-inventario.svg","d2b-pianta-giulia":"pictures/d2b-pianta-giulia.svg","d2b-pulizie":"pictures/d2b-pulizie.svg","d2b-studio":"pictures/d2b-studio.svg","d2b-turni-2":"pictures/d2b-turni-2.svg","d2b-turni":"pictures/d2b-turni.svg","d2c-barca-ospedale":"pictures/d2c-barca-ospedale.svg","d2c-falso-a":"pictures/d2c-falso-a.svg","d2c-falso-b":"pictures/d2c-falso-b.svg","d2c-falso-c":"pictures/d2c-falso-c.svg","d2c-falso-d":"pictures/d2c-falso-d.svg","d2c-gondola-schema":"pictures/d2c-gondola-schema.svg","d2c-laboratorio-vuoto":"pictures/d2c-laboratorio-vuoto.svg","d2c-mappa-sanbarnaba":"pictures/d2c-mappa-sanbarnaba.svg","d2c-ospedale":"pictures/d2c-ospedale.svg","d2c-pescheria-foto":"pictures/d2c-pescheria-foto.svg","d2c-retro-nuovo":"pictures/d2c-retro-nuovo.svg","d2c-retro":"pictures/d2c-retro.svg","d3a-foto-persa":"pictures/d3a-foto-persa.svg","d3a-foto-vinta":"pictures/d3a-foto-vinta.svg","d3a-ghetto":"pictures/d3a-ghetto.jpg","d3a-gondola-pezzi":"pictures/d3a-gondola-pezzi.svg","d3a-vivaldi":"pictures/d3a-vivaldi.jpg","d3b-biscotti":"pictures/d3b-biscotti.svg","d3b-cart-cadoro":"pictures/d3b-cart-cadoro.svg","d3b-cart-gondole":"pictures/d3b-cart-gondole.svg","d3b-cart-libreria":"pictures/d3b-cart-libreria.svg","d3b-cart-rialto":"pictures/d3b-cart-rialto.svg","d3b-cartoline":"pictures/d3b-cartoline.svg","d3b-fb-gattamelata":"pictures/d3b-fb-gattamelata.svg","d3b-fb-ragione":"pictures/d3b-fb-ragione.svg","d3b-fb-santo":"pictures/d3b-fb-santo.svg","d3b-francobolli":"pictures/d3b-francobolli.svg","d3b-francobollo-b":"pictures/d3b-francobollo-b.svg","d3b-lettera-be":"pictures/d3b-lettera-be.svg","d3b-lettera-lucia":"pictures/d3b-lettera-lucia.svg","d3b-lettera-rosa":"pictures/d3b-lettera-rosa.svg","d3b-libreria":"pictures/d3b-libreria.svg","d3b-pd-aurora-retro-senza":"pictures/d3b-pd-aurora-retro-senza.svg","d3b-pd-aurora-retro":"pictures/d3b-pd-aurora-retro.svg","d3b-pd-aurora":"pictures/d3b-pd-aurora.svg","d3b-pd-bar-retro-senza":"pictures/d3b-pd-bar-retro-senza.svg","d3b-pd-bar-retro":"pictures/d3b-pd-bar-retro.svg","d3b-pd-bar":"pictures/d3b-pd-bar.svg","d3b-pd-museo-retro-senza":"pictures/d3b-pd-museo-retro-senza.svg","d3b-pd-museo-retro":"pictures/d3b-pd-museo-retro.svg","d3b-pd-museo":"pictures/d3b-pd-museo.svg","d3b-pianta-isola":"pictures/d3b-pianta-isola.svg","d3b-retro":"pictures/d3b-retro.svg","d3b-salute-angolo":"pictures/d3b-salute-angolo.svg","d3b-traversata":"pictures/d3b-traversata.svg","d3b-vasi":"pictures/d3b-vasi.svg","d3c-foto-ponte-nonna":"pictures/d3c-foto-ponte-nonna.svg","d3c-foto-salute":"pictures/d3c-foto-salute.svg","d3c-pagnotte":"pictures/d3c-pagnotte.svg","d3c-ponte-insieme":"pictures/d3c-ponte-insieme.svg","d3c-ponte-nonna":"pictures/d3c-ponte-nonna.svg","d3c-sanmartino":"pictures/d3c-sanmartino.svg","d4c-carta-laguna":"pictures/d4c-carta-laguna.svg","d4c-forcola":"pictures/d4c-forcola.svg","d4li-cestino":"pictures/d4li-cestino.svg","d4li-gradini":"pictures/d4li-gradini.svg","d4li-gusti":"pictures/d4li-gusti.svg","d4li-spiaggia":"pictures/d4li-spiaggia.svg","d4se-bigoli":"pictures/d4se-bigoli.svg","d4sg-acquerello":"pictures/d4sg-acquerello.svg","d4sg-palco":"pictures/d4sg-palco.svg","d4sg-vista":"pictures/d4sg-vista.svg","erberia-chi":"pictures/erberia-chi.svg","ghetto-l6":"pictures/ghetto-l6.svg","gt-bauta":"pictures/gt-bauta.svg","gt-carnevale":"pictures/gt-carnevale.svg","gt-colombina":"pictures/gt-colombina.svg","gt-gnaga":"pictures/gt-gnaga.svg","gt-medico":"pictures/gt-medico.svg","gt-moretta":"pictures/gt-moretta.svg","ivy-1956":"pictures/ivy-1956.svg","l7-fortuna":"pictures/l7-fortuna.svg","l7-lavagna":"pictures/l7-lavagna.svg","l8-biglietto":"pictures/l8-biglietto.svg","l8-la-mia-venezia":"pictures/l8-la-mia-venezia.svg","l8-partenze":"pictures/l8-partenze.svg","l8-stazione-foto":"pictures/l8-stazione-foto.svg","lepanto-battle":"pictures/lepanto-battle.jpg","lido-1972":"pictures/lido-1972.svg","mattina-l5":"pictures/mattina-l5.svg","mose-diagram":"pictures/mose-diagram.svg","nane-giacca":"pictures/nane-giacca.svg","nane-ristorante":"pictures/nane-ristorante.svg","ps-banco":"pictures/ps-banco.svg","ps-moeche":"pictures/ps-moeche.svg","rialto-oggi":"pictures/rialto-oggi.svg","sirena-codice":"pictures/sirena-codice.svg","venier":"pictures/venier.jpg"});
-Object.assign(PICTURE_REGIONS, {"album-1953":{"regions":{"nonno":{"cx":0.1667,"cy":0.5444,"rx":0.085,"ry":0.27},"nonna":{"cx":0.2792,"cy":0.5556,"rx":0.075,"ry":0.26},"nonni":{"cx":0.2208,"cy":0.55,"rx":0.15,"ry":0.29},"padre":{"cx":0.4625,"cy":0.5222,"rx":0.075,"ry":0.29},"madre":{"cx":0.575,"cy":0.5389,"rx":0.08,"ry":0.28},"genitori":{"cx":0.5183,"cy":0.5278,"rx":0.135,"ry":0.3},"nino":{"cx":0.5542,"cy":0.4556,"rx":0.06,"ry":0.07},"lina":{"cx":0.8458,"cy":0.6056,"rx":0.075,"ry":0.21}}},"banco-acqua":{"regions":{"cavalletti":{"cx":0.4,"cy":0.5022,"rx":0.275,"ry":0.0578},"banco":{"cx":0.4,"cy":0.2622,"rx":0.25,"ry":0.0444},"acqua":{"cx":0.4,"cy":0.8778,"rx":0.35,"ry":0.0778}}},"banco-nives":{"regions":{"intorno":{"cx":0.375,"cy":0.1867,"rx":0.3083,"ry":0.0333},"in-fondo":{"cx":0.375,"cy":0.2778,"rx":0.1667,"ry":0.0533},"davanti":{"cx":0.375,"cy":0.4356,"rx":0.1917,"ry":0.0511},"dentro":{"cx":0.3292,"cy":0.7111,"rx":0.1375,"ry":0.0578},"sotto":{"cx":0.5933,"cy":0.7111,"rx":0.0767,"ry":0.0578},"lato":{"cx":0.1067,"cy":0.5778,"rx":0.065,"ry":0.1667},"fuori":{"cx":0.3833,"cy":0.9133,"rx":0.275,"ry":0.0556}}},"d2a-cucina":{"regions":{"tagliere":{"cx":0.2708,"cy":0.5944,"rx":0.1375,"ry":0.1278},"ciotola":{"cx":0.5333,"cy":0.6222,"rx":0.1167,"ry":0.1111},"teglia":{"cx":0.7708,"cy":0.6167,"rx":0.1042,"ry":0.1389},"forno":{"cx":0.7958,"cy":0.25,"rx":0.1042,"ry":0.1167},"credenza":{"cx":0.35,"cy":0.2722,"rx":0.2333,"ry":0.1056}}},"d2a-libro":{"regions":{"bepi":{"cx":0.5167,"cy":0.5651,"rx":0.3917,"ry":0.0512}}},"d2a-listino":{"regions":{"mele":{"cx":0.5,"cy":0.2178,"rx":0.275,"ry":0.0233},"pere":{"cx":0.5,"cy":0.2667,"rx":0.275,"ry":0.0233},"uva":{"cx":0.5,"cy":0.3156,"rx":0.275,"ry":0.0233},"cachi":{"cx":0.5,"cy":0.3644,"rx":0.275,"ry":0.0233},"zucca":{"cx":0.5,"cy":0.4133,"rx":0.275,"ry":0.0233},"radicchio":{"cx":0.5,"cy":0.4622,"rx":0.275,"ry":0.0233},"castagne":{"cx":0.5,"cy":0.5111,"rx":0.275,"ry":0.0233},"cassa":{"cx":0.8917,"cy":0.5556,"rx":0.0833,"ry":0.0667},"bilancia":{"cx":0.1375,"cy":0.5556,"rx":0.0792,"ry":0.0611},"borsa":{"cx":0.8833,"cy":0.8556,"rx":0.0833,"ry":0.1},"banco":{"cx":0.4667,"cy":0.7667,"rx":0.275,"ry":0.0667}}},"d2b-annuncio-nuovo":{"regions":{"riga1":{"cx":0.5,"cy":0.32,"rx":0.3667,"ry":0.0364},"riga2":{"cx":0.5,"cy":0.4109,"rx":0.3667,"ry":0.0364},"riga3":{"cx":0.5,"cy":0.5018,"rx":0.3667,"ry":0.0364},"riga4":{"cx":0.5,"cy":0.5927,"rx":0.3667,"ry":0.0364},"riga5":{"cx":0.5,"cy":0.6836,"rx":0.3667,"ry":0.0364}}},"d2b-ingresso-2024":{"regions":{"crepa":{"cx":0.525,"cy":0.2111,"rx":0.0708,"ry":0.0778},"specchio":{"cx":0.475,"cy":0.3333,"rx":0.1333,"ry":0.2222},"giulia":{"cx":0.3417,"cy":0.6222,"rx":0.1,"ry":0.3333},"sara":{"cx":0.5333,"cy":0.6556,"rx":0.0917,"ry":0.3111},"data":{"cx":0.8417,"cy":0.9044,"rx":0.0917,"ry":0.0333}}},"d2b-inventario":{"regions":{"specchio":{"cx":0.3133,"cy":0.3244,"rx":0.025,"ry":0.0289},"mobile":{"cx":0.3133,"cy":0.3656,"rx":0.025,"ry":0.0289},"divano":{"cx":0.3133,"cy":0.4578,"rx":0.025,"ry":0.0289},"tavolo":{"cx":0.3133,"cy":0.4989,"rx":0.025,"ry":0.0289},"sedie":{"cx":0.3133,"cy":0.54,"rx":0.025,"ry":0.0289},"tende":{"cx":0.3133,"cy":0.5811,"rx":0.025,"ry":0.0289},"porta":{"cx":0.3133,"cy":0.6733,"rx":0.025,"ry":0.0289},"letto":{"cx":0.3133,"cy":0.7656,"rx":0.025,"ry":0.0289},"armadio":{"cx":0.3133,"cy":0.8067,"rx":0.025,"ry":0.0289},"finestra":{"cx":0.3133,"cy":0.8478,"rx":0.025,"ry":0.0289},"firma":{"cx":0.6417,"cy":0.8611,"rx":0.0917,"ry":0.05}}},"d2b-pianta-giulia":{"regions":{"soggiorno":{"cx":0.2667,"cy":0.3444,"rx":0.1667,"ry":0.1778},"camera-libera":{"cx":0.5333,"cy":0.3444,"rx":0.1,"ry":0.1778},"cucina":{"cx":0.7667,"cy":0.3444,"rx":0.1333,"ry":0.1778},"ingresso":{"cx":0.2167,"cy":0.6722,"rx":0.1167,"ry":0.15},"bagno":{"cx":0.4167,"cy":0.6722,"rx":0.0833,"ry":0.15},"camera-giulia":{"cx":0.6,"cy":0.6722,"rx":0.1,"ry":0.15},"camera-sara":{"cx":0.8,"cy":0.6722,"rx":0.1,"ry":0.15},"scale":{"cx":0.2333,"cy":0.9078,"rx":0.1167,"ry":0.0778},"altana":{"cx":0.7167,"cy":0.9156,"rx":0.1875,"ry":0.0756},"finestra-libera":{"cx":0.5333,"cy":0.1667,"rx":0.0625,"ry":0.0333},"tavolo":{"cx":0.7708,"cy":0.3667,"rx":0.1,"ry":0.0889},"specchio":{"cx":0.115,"cy":0.6056,"rx":0.025,"ry":0.0667},"divano":{"cx":0.2667,"cy":0.4056,"rx":0.1167,"ry":0.0611}}},"d2b-pulizie":{"regions":{"lavandino":{"cx":0.1917,"cy":0.4356,"rx":0.0792,"ry":0.0444},"divano":{"cx":0.575,"cy":0.4944,"rx":0.125,"ry":0.0556},"scaffale":{"cx":0.8125,"cy":0.4444,"rx":0.0625,"ry":0.0667},"pianerottolo":{"cx":0.95,"cy":0.7111,"rx":0.05,"ry":0.0444}}},"d2b-turni":{"regions":{"cucina":{"cx":0.3917,"cy":0.5444,"rx":0.09,"ry":0.2611},"bagno":{"cx":0.5833,"cy":0.5444,"rx":0.09,"ry":0.2611},"spazzatura":{"cx":0.775,"cy":0.5444,"rx":0.09,"ry":0.2611},"regole":{"cx":0.5333,"cy":0.8667,"rx":0.325,"ry":0.05},"giorni":{"cx":0.225,"cy":0.5444,"rx":0.0667,"ry":0.2556}}},"d2c-falso-a":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7408,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-falso-b":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5895,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5507,"cy":0.6681,"rx":0.0157,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7408,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-falso-c":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7778,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-falso-d":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7408,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-gondola-schema":{"regions":{"storta":{"cx":0.4571,"cy":0.375,"rx":0.3714,"ry":0.1125},"ferro":{"cx":0.9071,"cy":0.3375,"rx":0.0429,"ry":0.0625},"forcola":{"cx":0.2571,"cy":0.325,"rx":0.0357,"ry":0.0625}}},"d2c-mappa-sanbarnaba":{"regions":{"ponte":{"cx":0.775,"cy":0.3667,"rx":0.0583,"ry":0.0778},"campo":{"cx":0.7333,"cy":0.4778,"rx":0.0917,"ry":0.0667},"barnaba":{"cx":0.35,"cy":0.2667,"rx":0.1,"ry":0.0667},"barca":{"cx":0.3,"cy":0.3333,"rx":0.05,"ry":0.0444},"pugni":{"cx":0.2542,"cy":0.3667,"rx":0.05,"ry":0.0444},"toleta":{"cx":0.25,"cy":0.5556,"rx":0.05,"ry":0.1222},"verde":{"cx":0.4333,"cy":0.6667,"rx":0.05,"ry":0.0556},"leg1":{"cx":0.6167,"cy":0.4111,"rx":0.2167,"ry":0.1778},"leg2":{"cx":0.275,"cy":0.35,"rx":0.05,"ry":0.0444},"leg3":{"cx":0.25,"cy":0.4778,"rx":0.0417,"ry":0.1222},"leg4":{"cx":0.3333,"cy":0.6444,"rx":0.1167,"ry":0.0556}}},"d2c-pescheria-foto":{"regions":{"pescatore":{"cx":0.65,"cy":0.6656,"rx":0.1125,"ry":0.16},"donna":{"cx":0.1963,"cy":0.6256,"rx":0.0563,"ry":0.2},"ragazzo":{"cx":0.515,"cy":0.6556,"rx":0.06,"ry":0.18},"gatto":{"cx":0.3635,"cy":0.6506,"rx":0.045,"ry":0.03},"ponte":{"cx":0.425,"cy":0.3556,"rx":0.18,"ry":0.07},"pescatore-mani":{"cx":0.596,"cy":0.6456,"rx":0.0465,"ry":0.052},"pescatore-schiena":{"cx":0.68,"cy":0.6156,"rx":0.045,"ry":0.05},"donna-mano":{"cx":0.1527,"cy":0.4056,"rx":0.027,"ry":0.074},"donna-fianco":{"cx":0.1745,"cy":0.6276,"rx":0.024,"ry":0.046},"ragazzo-spalla":{"cx":0.485,"cy":0.5256,"rx":0.0375,"ry":0.05},"ragazzo-piedi":{"cx":0.515,"cy":0.8196,"rx":0.0375,"ry":0.018},"ragazzo-ginocchio":{"cx":0.536,"cy":0.7556,"rx":0.0195,"ry":0.028}}},"d3b-biscotti":{"regions":{"baicoli":{"cx":0.2083,"cy":0.5571,"rx":0.1667,"ry":0.1143},"zaleti":{"cx":0.5333,"cy":0.5571,"rx":0.1667,"ry":0.1143},"bussolai":{"cx":0.2083,"cy":0.7857,"rx":0.1667,"ry":0.1143},"esse":{"cx":0.5333,"cy":0.7857,"rx":0.1667,"ry":0.1143},"scatola":{"cx":0.1375,"cy":0.25,"rx":0.0667,"ry":0.0857},"sacchetto":{"cx":0.8417,"cy":0.7143,"rx":0.1,"ry":0.2}}},"d3b-cartoline":{"regions":{"rialto":{"cx":0.1371,"cy":0.3942,"rx":0.129,"ry":0.2308},"cadoro":{"cx":0.379,"cy":0.3942,"rx":0.129,"ry":0.2308},"libreria":{"cx":0.621,"cy":0.3942,"rx":0.129,"ry":0.2308},"gondole":{"cx":0.8629,"cy":0.3942,"rx":0.129,"ry":0.2308}}},"d3b-libreria":{"regions":{"vasca":{"cx":0.1667,"cy":0.6857,"rx":0.1417,"ry":0.1714},"gondola":{"cx":0.5,"cy":0.6429,"rx":0.1833,"ry":0.1286},"scala":{"cx":0.8583,"cy":0.5714,"rx":0.15,"ry":0.3714},"gatto":{"cx":0.4667,"cy":0.2857,"rx":0.1,"ry":0.1143}}},"d3b-vasi":{"regions":{"vaso1":{"cx":0.3,"cy":0.5077,"rx":0.11,"ry":0.2615},"vaso2":{"cx":0.7,"cy":0.5077,"rx":0.11,"ry":0.2615},"etichetta1":{"cx":0.3,"cy":0.6462,"rx":0.07,"ry":0.0523},"etichetta2":{"cx":0.7,"cy":0.6523,"rx":0.08,"ry":0.0554}}},"d4c-carta-laguna":{"regions":{"venezia":{"cx":0.3583,"cy":0.4444,"rx":0.2167,"ry":0.1},"giudecca":{"cx":0.3333,"cy":0.5944,"rx":0.125,"ry":0.0333},"sangiorgio":{"cx":0.5333,"cy":0.5722,"rx":0.0417,"ry":0.0333},"santelena":{"cx":0.675,"cy":0.5444,"rx":0.05,"ry":0.0333},"lido":{"cx":0.825,"cy":0.5778,"rx":0.075,"ry":0.3333},"sparite":{"cx":0.5083,"cy":0.7556,"rx":0.1333,"ry":0.0556}}},"d4li-gusti":{"regions":{"fico":{"cx":0.25,"cy":0.5778,"rx":0.1167,"ry":0.1333},"zucca":{"cx":0.5,"cy":0.5778,"rx":0.1167,"ry":0.1333},"basilico":{"cx":0.75,"cy":0.5778,"rx":0.1167,"ry":0.1333},"palettine":{"cx":0.8958,"cy":0.2667,"rx":0.0583,"ry":0.1222},"cartellino":{"cx":0.5,"cy":0.2167,"rx":0.1417,"ry":0.0944}}},"d4li-spiaggia":{"regions":{"pila":{"cx":0.93,"cy":0.7667,"rx":0.0583,"ry":0.0667},"banco":{"cx":0.8083,"cy":0.7778,"rx":0.055,"ry":0.0578},"fila1":{"cx":0.1667,"cy":0.3533,"rx":0.065,"ry":0.0667},"fila2":{"cx":0.1667,"cy":0.5089,"rx":0.065,"ry":0.0667},"fila3":{"cx":0.1667,"cy":0.6644,"rx":0.065,"ry":0.0667},"capanna1":{"cx":0.1583,"cy":0.94,"rx":0.055,"ry":0.0578},"capanna2":{"cx":0.3,"cy":0.94,"rx":0.055,"ry":0.0578}}},"d4sg-palco":{"regions":{"sinistra":{"cx":0.26,"cy":0.585,"rx":0.09,"ry":0.07},"centro":{"cx":0.5,"cy":0.585,"rx":0.09,"ry":0.07},"destra":{"cx":0.74,"cy":0.585,"rx":0.09,"ry":0.07},"panca":{"cx":0.735,"cy":0.465,"rx":0.08,"ry":0.045},"gradini":{"cx":0.5,"cy":0.86,"rx":0.3,"ry":0.1},"laguna":{"cx":0.5,"cy":0.32,"rx":0.45,"ry":0.07}}},"d4sg-vista":{"regions":{"montagne":{"cx":0.5,"cy":0.3,"rx":0.38,"ry":0.05},"giudecca":{"cx":0.11,"cy":0.46,"rx":0.095,"ry":0.07},"salute":{"cx":0.3,"cy":0.43,"rx":0.075,"ry":0.1},"dogana":{"cx":0.408,"cy":0.5,"rx":0.036,"ry":0.05},"colonne":{"cx":0.474,"cy":0.48,"rx":0.016,"ry":0.07},"palazzo":{"cx":0.58,"cy":0.5,"rx":0.088,"ry":0.065},"campanile":{"cx":0.701,"cy":0.33,"rx":0.022,"ry":0.2},"tetti":{"cx":0.858,"cy":0.49,"rx":0.12,"ry":0.06},"lido":{"cx":0.955,"cy":0.375,"rx":0.045,"ry":0.022}}},"ivy-1956":{"regions":{"nane":{"cx":0.6417,"cy":0.5222,"rx":0.125,"ry":0.3667},"ivy":{"cx":0.4167,"cy":0.5778,"rx":0.125,"ry":0.3222},"viso":{"cx":0.6417,"cy":0.3556,"rx":0.05,"ry":0.1022},"testa":{"cx":0.6417,"cy":0.2944,"rx":0.055,"ry":0.0622},"capelli":{"cx":0.6417,"cy":0.2833,"rx":0.0458,"ry":0.0444},"collo":{"cx":0.6417,"cy":0.4778,"rx":0.0283,"ry":0.0556},"occhi":{"cx":0.6417,"cy":0.3467,"rx":0.0433,"ry":0.0222},"occhiali":{"cx":0.6417,"cy":0.3467,"rx":0.05,"ry":0.0289},"naso":{"cx":0.6442,"cy":0.3711,"rx":0.015,"ry":0.0244},"orecchie":{"cx":0.6417,"cy":0.3589,"rx":0.0683,"ry":0.0444},"bocca":{"cx":0.6417,"cy":0.4056,"rx":0.03,"ry":0.0244},"dente":{"cx":0.6483,"cy":0.4056,"rx":0.0133,"ry":0.0156},"giacca":{"cx":0.6417,"cy":0.6778,"rx":0.125,"ry":0.1889},"ombre":{"cx":0.6833,"cy":0.7889,"rx":0.2833,"ry":0.0556}}},"l7-fortuna":{"regions":{"albero":{"cx":0.5775,"cy":0.2667,"rx":0.0583,"ry":0.2111},"bitte":{"cx":0.5333,"cy":0.4667,"rx":0.25,"ry":0.0556},"fianco":{"cx":0.2375,"cy":0.4444,"rx":0.0583,"ry":0.0778},"momi":{"cx":0.875,"cy":0.4222,"rx":0.075,"ry":0.1222},"banco":{"cx":0.3167,"cy":0.8444,"rx":0.2833,"ry":0.0667}}},"l7-lavagna":{"regions":{"lunedi":{"cx":0.5,"cy":0.2111,"rx":0.4,"ry":0.0556},"martedi":{"cx":0.5,"cy":0.2111,"rx":0.4,"ry":0.0556},"mercoledi":{"cx":0.5,"cy":0.3356,"rx":0.4,"ry":0.0556},"giovedi":{"cx":0.5,"cy":0.46,"rx":0.4,"ry":0.0556},"venerdi":{"cx":0.5,"cy":0.5844,"rx":0.4,"ry":0.0556},"sabato":{"cx":0.5,"cy":0.7089,"rx":0.4,"ry":0.0556},"domenica":{"cx":0.5,"cy":0.8333,"rx":0.4,"ry":0.0556}}},"lido-1972":{"regions":{"gina":{"cx":0.2,"cy":0.5556,"rx":0.075,"ry":0.25},"piero":{"cx":0.375,"cy":0.5444,"rx":0.08,"ry":0.28},"anna":{"cx":0.575,"cy":0.5556,"rx":0.075,"ry":0.25},"nino":{"cx":0.7375,"cy":0.5389,"rx":0.085,"ry":0.28},"barca":{"cx":0.7958,"cy":0.5222,"rx":0.17,"ry":0.2}}},"nane-giacca":{"regions":{"nane":{"cx":0.4833,"cy":0.5,"rx":0.125,"ry":0.3333},"viso":{"cx":0.4833,"cy":0.2722,"rx":0.0433,"ry":0.08},"giacca":{"cx":0.4833,"cy":0.5333,"rx":0.1167,"ry":0.1778},"bottoni":{"cx":0.4833,"cy":0.5556,"rx":0.0333,"ry":0.1111},"tasca":{"cx":0.5508,"cy":0.5389,"rx":0.035,"ry":0.0356},"anello":{"cx":0.5817,"cy":0.6667,"rx":0.02,"ry":0.0244},"scarpe":{"cx":0.4833,"cy":0.8156,"rx":0.0583,"ry":0.02},"insegna":{"cx":0.5,"cy":0.1722,"rx":0.2,"ry":0.0444}}},"nane-ristorante":{"regions":{"nane":{"cx":0.6167,"cy":0.5889,"rx":0.0917,"ry":0.2222},"ivy":{"cx":0.3833,"cy":0.6111,"rx":0.0833,"ry":0.2111},"tavolo":{"cx":0.5,"cy":0.7444,"rx":0.2083,"ry":0.0889},"ombrellone":{"cx":0.5,"cy":0.3333,"rx":0.25,"ry":0.0778},"sanvidal":{"cx":0.25,"cy":0.2778,"rx":0.125,"ry":0.2},"statua":{"cx":0.7583,"cy":0.2778,"rx":0.0667,"ry":0.1889}}},"rialto-oggi":{"regions":{"margaret":{"cx":0.8833,"cy":0.4289,"rx":0.0583,"ry":0.1333},"ponte":{"cx":0.5,"cy":0.4556,"rx":0.3917,"ry":0.2},"portico":{"cx":0.5,"cy":0.2111,"rx":0.0583,"ry":0.1},"botteghe":{"cx":0.6917,"cy":0.3,"rx":0.125,"ry":0.0778},"scalini":{"cx":0.8167,"cy":0.6333,"rx":0.1667,"ry":0.1111}}}});
+Object.assign(PICTURE_REGIONS, {"album-1953":{"regions":{"nonno":{"cx":0.1667,"cy":0.5444,"rx":0.085,"ry":0.27},"nonna":{"cx":0.2792,"cy":0.5556,"rx":0.075,"ry":0.26},"nonni":{"cx":0.2208,"cy":0.55,"rx":0.15,"ry":0.29},"padre":{"cx":0.4625,"cy":0.5222,"rx":0.075,"ry":0.29},"madre":{"cx":0.575,"cy":0.5389,"rx":0.08,"ry":0.28},"genitori":{"cx":0.5183,"cy":0.5278,"rx":0.135,"ry":0.3},"nino":{"cx":0.5542,"cy":0.4556,"rx":0.06,"ry":0.07},"lina":{"cx":0.8458,"cy":0.6056,"rx":0.075,"ry":0.21}}},"banco-acqua":{"regions":{"cavalletti":{"cx":0.4,"cy":0.5022,"rx":0.275,"ry":0.0578},"banco":{"cx":0.4,"cy":0.2622,"rx":0.25,"ry":0.0444},"acqua":{"cx":0.4,"cy":0.8778,"rx":0.35,"ry":0.0778}}},"banco-nives":{"regions":{"intorno":{"cx":0.375,"cy":0.1867,"rx":0.3083,"ry":0.0333},"in-fondo":{"cx":0.375,"cy":0.2778,"rx":0.1667,"ry":0.0533},"davanti":{"cx":0.375,"cy":0.4356,"rx":0.1917,"ry":0.0511},"dentro":{"cx":0.3292,"cy":0.7111,"rx":0.1375,"ry":0.0578},"sotto":{"cx":0.5933,"cy":0.7111,"rx":0.0767,"ry":0.0578},"lato":{"cx":0.1067,"cy":0.5778,"rx":0.065,"ry":0.1667},"fuori":{"cx":0.3833,"cy":0.9133,"rx":0.275,"ry":0.0556}}},"d2a-cucina":{"regions":{"tagliere":{"cx":0.2708,"cy":0.5944,"rx":0.1375,"ry":0.1278},"ciotola":{"cx":0.5333,"cy":0.6222,"rx":0.1167,"ry":0.1111},"teglia":{"cx":0.7708,"cy":0.6167,"rx":0.1042,"ry":0.1389},"forno":{"cx":0.7958,"cy":0.25,"rx":0.1042,"ry":0.1167},"credenza":{"cx":0.35,"cy":0.2722,"rx":0.2333,"ry":0.1056}}},"d2a-libro":{"regions":{"bepi":{"cx":0.5167,"cy":0.5651,"rx":0.3917,"ry":0.0512}}},"d2a-listino":{"regions":{"mele":{"cx":0.5,"cy":0.2178,"rx":0.275,"ry":0.0233},"pere":{"cx":0.5,"cy":0.2667,"rx":0.275,"ry":0.0233},"uva":{"cx":0.5,"cy":0.3156,"rx":0.275,"ry":0.0233},"cachi":{"cx":0.5,"cy":0.3644,"rx":0.275,"ry":0.0233},"zucca":{"cx":0.5,"cy":0.4133,"rx":0.275,"ry":0.0233},"radicchio":{"cx":0.5,"cy":0.4622,"rx":0.275,"ry":0.0233},"castagne":{"cx":0.5,"cy":0.5111,"rx":0.275,"ry":0.0233},"cassa":{"cx":0.8917,"cy":0.5556,"rx":0.0833,"ry":0.0667},"bilancia":{"cx":0.1375,"cy":0.5556,"rx":0.0792,"ry":0.0611},"borsa":{"cx":0.8833,"cy":0.8556,"rx":0.0833,"ry":0.1},"banco":{"cx":0.4667,"cy":0.7667,"rx":0.275,"ry":0.0667}}},"d2b-annuncio-nuovo":{"regions":{"riga1":{"cx":0.5,"cy":0.2356,"rx":0.4,"ry":0.0511},"riga2":{"cx":0.5,"cy":0.3422,"rx":0.4,"ry":0.0511},"riga3":{"cx":0.5,"cy":0.4489,"rx":0.4,"ry":0.0511},"riga4":{"cx":0.5,"cy":0.5556,"rx":0.4,"ry":0.0511},"riga5":{"cx":0.5,"cy":0.6622,"rx":0.4,"ry":0.0511}}},"d2b-ingresso-2024":{"regions":{"crepa":{"cx":0.525,"cy":0.2111,"rx":0.0708,"ry":0.0778},"specchio":{"cx":0.475,"cy":0.3333,"rx":0.1333,"ry":0.2222},"giulia":{"cx":0.3417,"cy":0.6222,"rx":0.1,"ry":0.3333},"sara":{"cx":0.5333,"cy":0.6556,"rx":0.0917,"ry":0.3111},"data":{"cx":0.8417,"cy":0.9044,"rx":0.0917,"ry":0.0333}}},"d2b-inventario":{"regions":{"specchio":{"cx":0.3133,"cy":0.3244,"rx":0.025,"ry":0.0289},"mobile":{"cx":0.3133,"cy":0.3656,"rx":0.025,"ry":0.0289},"divano":{"cx":0.3133,"cy":0.4578,"rx":0.025,"ry":0.0289},"tavolo":{"cx":0.3133,"cy":0.4989,"rx":0.025,"ry":0.0289},"sedie":{"cx":0.3133,"cy":0.54,"rx":0.025,"ry":0.0289},"tende":{"cx":0.3133,"cy":0.5811,"rx":0.025,"ry":0.0289},"porta":{"cx":0.3133,"cy":0.6733,"rx":0.025,"ry":0.0289},"letto":{"cx":0.3133,"cy":0.7656,"rx":0.025,"ry":0.0289},"armadio":{"cx":0.3133,"cy":0.8067,"rx":0.025,"ry":0.0289},"finestra":{"cx":0.3133,"cy":0.8478,"rx":0.025,"ry":0.0289},"firma":{"cx":0.6417,"cy":0.8611,"rx":0.0917,"ry":0.05}}},"d2b-pianta-giulia":{"regions":{"soggiorno":{"cx":0.2667,"cy":0.3444,"rx":0.1667,"ry":0.1778},"camera-libera":{"cx":0.5333,"cy":0.3444,"rx":0.1,"ry":0.1778},"cucina":{"cx":0.7667,"cy":0.3444,"rx":0.1333,"ry":0.1778},"ingresso":{"cx":0.2167,"cy":0.6722,"rx":0.1167,"ry":0.15},"bagno":{"cx":0.4167,"cy":0.6722,"rx":0.0833,"ry":0.15},"camera-giulia":{"cx":0.6,"cy":0.6722,"rx":0.1,"ry":0.15},"camera-sara":{"cx":0.8,"cy":0.6722,"rx":0.1,"ry":0.15},"scale":{"cx":0.2333,"cy":0.9078,"rx":0.1167,"ry":0.0778},"altana":{"cx":0.7167,"cy":0.9156,"rx":0.1875,"ry":0.0756},"finestra-libera":{"cx":0.5333,"cy":0.1667,"rx":0.0625,"ry":0.0333},"tavolo":{"cx":0.7708,"cy":0.3667,"rx":0.1,"ry":0.0889},"specchio":{"cx":0.115,"cy":0.6056,"rx":0.025,"ry":0.0667},"divano":{"cx":0.2667,"cy":0.4056,"rx":0.1167,"ry":0.0611}}},"d2b-pulizie":{"regions":{"lavandino":{"cx":0.1917,"cy":0.4356,"rx":0.0792,"ry":0.0444},"divano":{"cx":0.575,"cy":0.4944,"rx":0.125,"ry":0.0556},"scaffale":{"cx":0.8125,"cy":0.4444,"rx":0.0625,"ry":0.0667},"pianerottolo":{"cx":0.95,"cy":0.7111,"rx":0.05,"ry":0.0444}}},"d2b-turni":{"regions":{"cucina":{"cx":0.3917,"cy":0.5444,"rx":0.09,"ry":0.2611},"bagno":{"cx":0.5833,"cy":0.5444,"rx":0.09,"ry":0.2611},"spazzatura":{"cx":0.775,"cy":0.5444,"rx":0.09,"ry":0.2611},"regole":{"cx":0.5333,"cy":0.8667,"rx":0.325,"ry":0.05},"giorni":{"cx":0.225,"cy":0.5444,"rx":0.0667,"ry":0.2556}}},"d2c-falso-a":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7408,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-falso-b":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5895,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5507,"cy":0.6681,"rx":0.0157,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7408,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-falso-c":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7778,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-falso-d":{"regions":{"pescatore-f":{"cx":0.3425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"pescatore-c":{"cx":0.8425,"cy":0.7032,"rx":0.0694,"ry":0.1558},"donna-f":{"cx":0.0627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"donna-c":{"cx":0.5627,"cy":0.6642,"rx":0.0347,"ry":0.1947},"ragazzo-f":{"cx":0.2592,"cy":0.6934,"rx":0.037,"ry":0.1753},"ragazzo-c":{"cx":0.7592,"cy":0.6934,"rx":0.037,"ry":0.1753},"gatto-f":{"cx":0.1658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"gatto-c":{"cx":0.6658,"cy":0.6886,"rx":0.0278,"ry":0.0292},"ponte-f":{"cx":0.2037,"cy":0.4013,"rx":0.111,"ry":0.0682},"ponte-c":{"cx":0.7037,"cy":0.4013,"rx":0.111,"ry":0.0682},"pescatore-mani-f":{"cx":0.3092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-mani-c":{"cx":0.8092,"cy":0.6837,"rx":0.0287,"ry":0.0506},"pescatore-schiena-f":{"cx":0.361,"cy":0.6545,"rx":0.0278,"ry":0.0487},"pescatore-schiena-c":{"cx":0.861,"cy":0.6545,"rx":0.0278,"ry":0.0487},"donna-mano-f":{"cx":0.0359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-mano-c":{"cx":0.5359,"cy":0.45,"rx":0.0167,"ry":0.0721},"donna-fianco-f":{"cx":0.0493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"donna-fianco-c":{"cx":0.5493,"cy":0.6662,"rx":0.0148,"ry":0.0448},"ragazzo-spalla-f":{"cx":0.2407,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-spalla-c":{"cx":0.7408,"cy":0.5668,"rx":0.0231,"ry":0.0487},"ragazzo-piedi-f":{"cx":0.2592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-piedi-c":{"cx":0.7592,"cy":0.8531,"rx":0.0231,"ry":0.0175},"ragazzo-ginocchio-f":{"cx":0.2722,"cy":0.7908,"rx":0.012,"ry":0.0273},"ragazzo-ginocchio-c":{"cx":0.7722,"cy":0.7908,"rx":0.012,"ry":0.0273}}},"d2c-gondola-schema":{"regions":{"storta":{"cx":0.4571,"cy":0.375,"rx":0.3714,"ry":0.1125},"ferro":{"cx":0.9071,"cy":0.3375,"rx":0.0429,"ry":0.0625},"forcola":{"cx":0.2571,"cy":0.325,"rx":0.0357,"ry":0.0625}}},"d2c-mappa-sanbarnaba":{"regions":{"ponte":{"cx":0.775,"cy":0.3667,"rx":0.0583,"ry":0.0778},"campo":{"cx":0.7333,"cy":0.4778,"rx":0.0917,"ry":0.0667},"barnaba":{"cx":0.35,"cy":0.2667,"rx":0.1,"ry":0.0667},"barca":{"cx":0.3,"cy":0.3333,"rx":0.05,"ry":0.0444},"pugni":{"cx":0.2542,"cy":0.3667,"rx":0.05,"ry":0.0444},"toleta":{"cx":0.25,"cy":0.5556,"rx":0.05,"ry":0.1222},"verde":{"cx":0.4333,"cy":0.6667,"rx":0.05,"ry":0.0556},"leg1":{"cx":0.6167,"cy":0.4111,"rx":0.2167,"ry":0.1778},"leg2":{"cx":0.275,"cy":0.35,"rx":0.05,"ry":0.0444},"leg3":{"cx":0.25,"cy":0.4778,"rx":0.0417,"ry":0.1222},"leg4":{"cx":0.3333,"cy":0.6444,"rx":0.1167,"ry":0.0556}}},"d2c-pescheria-foto":{"regions":{"pescatore":{"cx":0.65,"cy":0.6656,"rx":0.1125,"ry":0.16},"donna":{"cx":0.1963,"cy":0.6256,"rx":0.0563,"ry":0.2},"ragazzo":{"cx":0.515,"cy":0.6556,"rx":0.06,"ry":0.18},"gatto":{"cx":0.3635,"cy":0.6506,"rx":0.045,"ry":0.03},"ponte":{"cx":0.425,"cy":0.3556,"rx":0.18,"ry":0.07},"pescatore-mani":{"cx":0.596,"cy":0.6456,"rx":0.0465,"ry":0.052},"pescatore-schiena":{"cx":0.68,"cy":0.6156,"rx":0.045,"ry":0.05},"donna-mano":{"cx":0.1527,"cy":0.4056,"rx":0.027,"ry":0.074},"donna-fianco":{"cx":0.1745,"cy":0.6276,"rx":0.024,"ry":0.046},"ragazzo-spalla":{"cx":0.485,"cy":0.5256,"rx":0.0375,"ry":0.05},"ragazzo-piedi":{"cx":0.515,"cy":0.8196,"rx":0.0375,"ry":0.018},"ragazzo-ginocchio":{"cx":0.536,"cy":0.7556,"rx":0.0195,"ry":0.028}}},"d3b-biscotti":{"regions":{"baicoli":{"cx":0.2083,"cy":0.5571,"rx":0.1667,"ry":0.1143},"zaleti":{"cx":0.5333,"cy":0.5571,"rx":0.1667,"ry":0.1143},"bussolai":{"cx":0.2083,"cy":0.7857,"rx":0.1667,"ry":0.1143},"esse":{"cx":0.5333,"cy":0.7857,"rx":0.1667,"ry":0.1143},"scatola":{"cx":0.1375,"cy":0.25,"rx":0.0667,"ry":0.0857},"sacchetto":{"cx":0.8417,"cy":0.7143,"rx":0.1,"ry":0.2}}},"d3b-cartoline":{"regions":{"rialto":{"cx":0.1371,"cy":0.3942,"rx":0.129,"ry":0.2308},"cadoro":{"cx":0.379,"cy":0.3942,"rx":0.129,"ry":0.2308},"libreria":{"cx":0.621,"cy":0.3942,"rx":0.129,"ry":0.2308},"gondole":{"cx":0.8629,"cy":0.3942,"rx":0.129,"ry":0.2308}}},"d3b-libreria":{"regions":{"vasca":{"cx":0.1667,"cy":0.6857,"rx":0.1417,"ry":0.1714},"gondola":{"cx":0.5,"cy":0.6429,"rx":0.1833,"ry":0.1286},"scala":{"cx":0.8583,"cy":0.5714,"rx":0.15,"ry":0.3714},"gatto":{"cx":0.4667,"cy":0.2857,"rx":0.1,"ry":0.1143}}},"d3b-vasi":{"regions":{"vaso1":{"cx":0.3,"cy":0.5077,"rx":0.11,"ry":0.2615},"vaso2":{"cx":0.7,"cy":0.5077,"rx":0.11,"ry":0.2615},"etichetta1":{"cx":0.3,"cy":0.6462,"rx":0.07,"ry":0.0523},"etichetta2":{"cx":0.7,"cy":0.6523,"rx":0.08,"ry":0.0554}}},"d4c-carta-laguna":{"regions":{"venezia":{"cx":0.3583,"cy":0.4444,"rx":0.2167,"ry":0.1},"giudecca":{"cx":0.3333,"cy":0.5944,"rx":0.125,"ry":0.0333},"sangiorgio":{"cx":0.5333,"cy":0.5722,"rx":0.0417,"ry":0.0333},"santelena":{"cx":0.675,"cy":0.5444,"rx":0.05,"ry":0.0333},"lido":{"cx":0.825,"cy":0.5778,"rx":0.075,"ry":0.3333},"sparite":{"cx":0.5083,"cy":0.7556,"rx":0.1333,"ry":0.0556}}},"d4li-gusti":{"regions":{"fico":{"cx":0.25,"cy":0.5778,"rx":0.1167,"ry":0.1333},"zucca":{"cx":0.5,"cy":0.5778,"rx":0.1167,"ry":0.1333},"basilico":{"cx":0.75,"cy":0.5778,"rx":0.1167,"ry":0.1333},"palettine":{"cx":0.8958,"cy":0.2667,"rx":0.0583,"ry":0.1222},"cartellino":{"cx":0.5,"cy":0.2167,"rx":0.1417,"ry":0.0944}}},"d4li-spiaggia":{"regions":{"pila":{"cx":0.93,"cy":0.7667,"rx":0.0583,"ry":0.0667},"banco":{"cx":0.8083,"cy":0.7778,"rx":0.055,"ry":0.0578},"fila1":{"cx":0.1667,"cy":0.3533,"rx":0.065,"ry":0.0667},"fila2":{"cx":0.1667,"cy":0.5089,"rx":0.065,"ry":0.0667},"fila3":{"cx":0.1667,"cy":0.6644,"rx":0.065,"ry":0.0667},"capanna1":{"cx":0.1583,"cy":0.94,"rx":0.055,"ry":0.0578},"capanna2":{"cx":0.3,"cy":0.94,"rx":0.055,"ry":0.0578}}},"d4sg-palco":{"regions":{"sinistra":{"cx":0.26,"cy":0.585,"rx":0.09,"ry":0.07},"centro":{"cx":0.5,"cy":0.585,"rx":0.09,"ry":0.07},"destra":{"cx":0.74,"cy":0.585,"rx":0.09,"ry":0.07},"panca":{"cx":0.735,"cy":0.465,"rx":0.08,"ry":0.045},"gradini":{"cx":0.5,"cy":0.86,"rx":0.3,"ry":0.1},"laguna":{"cx":0.5,"cy":0.32,"rx":0.45,"ry":0.07}}},"d4sg-vista":{"regions":{"montagne":{"cx":0.5,"cy":0.3,"rx":0.38,"ry":0.05},"giudecca":{"cx":0.11,"cy":0.46,"rx":0.095,"ry":0.07},"salute":{"cx":0.3,"cy":0.43,"rx":0.075,"ry":0.1},"dogana":{"cx":0.408,"cy":0.5,"rx":0.036,"ry":0.05},"colonne":{"cx":0.474,"cy":0.48,"rx":0.016,"ry":0.07},"palazzo":{"cx":0.58,"cy":0.5,"rx":0.088,"ry":0.065},"campanile":{"cx":0.701,"cy":0.33,"rx":0.022,"ry":0.2},"tetti":{"cx":0.858,"cy":0.49,"rx":0.12,"ry":0.06},"lido":{"cx":0.955,"cy":0.375,"rx":0.045,"ry":0.022}}},"ivy-1956":{"regions":{"nane":{"cx":0.6417,"cy":0.5222,"rx":0.125,"ry":0.3667},"ivy":{"cx":0.4167,"cy":0.5778,"rx":0.125,"ry":0.3222},"viso":{"cx":0.6417,"cy":0.3556,"rx":0.05,"ry":0.1022},"testa":{"cx":0.6417,"cy":0.2944,"rx":0.055,"ry":0.0622},"capelli":{"cx":0.6417,"cy":0.2833,"rx":0.0458,"ry":0.0444},"collo":{"cx":0.6417,"cy":0.4778,"rx":0.0283,"ry":0.0556},"occhi":{"cx":0.6417,"cy":0.3467,"rx":0.0433,"ry":0.0222},"occhiali":{"cx":0.6417,"cy":0.3467,"rx":0.05,"ry":0.0289},"naso":{"cx":0.6442,"cy":0.3711,"rx":0.015,"ry":0.0244},"orecchie":{"cx":0.6417,"cy":0.3589,"rx":0.0683,"ry":0.0444},"bocca":{"cx":0.6417,"cy":0.4056,"rx":0.03,"ry":0.0244},"dente":{"cx":0.6483,"cy":0.4056,"rx":0.0133,"ry":0.0156},"giacca":{"cx":0.6417,"cy":0.6778,"rx":0.125,"ry":0.1889},"ombre":{"cx":0.6833,"cy":0.7889,"rx":0.2833,"ry":0.0556}}},"l7-fortuna":{"regions":{"albero":{"cx":0.5775,"cy":0.2667,"rx":0.0583,"ry":0.2111},"bitte":{"cx":0.5333,"cy":0.4667,"rx":0.25,"ry":0.0556},"fianco":{"cx":0.2375,"cy":0.4444,"rx":0.0583,"ry":0.0778},"momi":{"cx":0.875,"cy":0.4222,"rx":0.075,"ry":0.1222},"banco":{"cx":0.3167,"cy":0.8444,"rx":0.2833,"ry":0.0667}}},"l7-lavagna":{"regions":{"lunedi":{"cx":0.5,"cy":0.2111,"rx":0.4,"ry":0.0556},"martedi":{"cx":0.5,"cy":0.2111,"rx":0.4,"ry":0.0556},"mercoledi":{"cx":0.5,"cy":0.3356,"rx":0.4,"ry":0.0556},"giovedi":{"cx":0.5,"cy":0.46,"rx":0.4,"ry":0.0556},"venerdi":{"cx":0.5,"cy":0.5844,"rx":0.4,"ry":0.0556},"sabato":{"cx":0.5,"cy":0.7089,"rx":0.4,"ry":0.0556},"domenica":{"cx":0.5,"cy":0.8333,"rx":0.4,"ry":0.0556}}},"lido-1972":{"regions":{"gina":{"cx":0.2,"cy":0.5556,"rx":0.075,"ry":0.25},"piero":{"cx":0.375,"cy":0.5444,"rx":0.08,"ry":0.28},"anna":{"cx":0.575,"cy":0.5556,"rx":0.075,"ry":0.25},"nino":{"cx":0.7375,"cy":0.5389,"rx":0.085,"ry":0.28},"barca":{"cx":0.7958,"cy":0.5222,"rx":0.17,"ry":0.2}}},"nane-giacca":{"regions":{"nane":{"cx":0.4833,"cy":0.5,"rx":0.125,"ry":0.3333},"viso":{"cx":0.4833,"cy":0.2722,"rx":0.0433,"ry":0.08},"giacca":{"cx":0.4833,"cy":0.5333,"rx":0.1167,"ry":0.1778},"bottoni":{"cx":0.4833,"cy":0.5556,"rx":0.0333,"ry":0.1111},"tasca":{"cx":0.5508,"cy":0.5389,"rx":0.035,"ry":0.0356},"anello":{"cx":0.5817,"cy":0.6667,"rx":0.02,"ry":0.0244},"scarpe":{"cx":0.4833,"cy":0.8156,"rx":0.0583,"ry":0.02},"insegna":{"cx":0.5,"cy":0.1722,"rx":0.2,"ry":0.0444}}},"nane-ristorante":{"regions":{"nane":{"cx":0.6167,"cy":0.5889,"rx":0.0917,"ry":0.2222},"ivy":{"cx":0.3833,"cy":0.6111,"rx":0.0833,"ry":0.2111},"tavolo":{"cx":0.5,"cy":0.7444,"rx":0.2083,"ry":0.0889},"ombrellone":{"cx":0.5,"cy":0.3333,"rx":0.25,"ry":0.0778},"sanvidal":{"cx":0.25,"cy":0.2778,"rx":0.125,"ry":0.2},"statua":{"cx":0.7583,"cy":0.2778,"rx":0.0667,"ry":0.1889}}},"rialto-oggi":{"regions":{"margaret":{"cx":0.8833,"cy":0.4289,"rx":0.0583,"ry":0.1333},"ponte":{"cx":0.5,"cy":0.4556,"rx":0.3917,"ry":0.2},"portico":{"cx":0.5,"cy":0.2111,"rx":0.0583,"ry":0.1},"botteghe":{"cx":0.6917,"cy":0.3,"rx":0.125,"ry":0.0778},"scalini":{"cx":0.8167,"cy":0.6333,"rx":0.1667,"ry":0.1111}}}});
 
 /* ===== units/shared/cast.js ===== */
 /* People who appear in more than one unit: how they look and sound, nothing else (no places, no lesson logic). A unit's
@@ -6371,7 +6378,7 @@ D2A_NPCS.forEach(n => { n.home = { x:n.x, y:n.y, face:{ ...(n.baseFace || { x:0,
    then NPCS.push(n); NPC[n.id] = n. Ids 'd2b-…' so the three branches never collide.
    - Giulia (22, philosophy at Ca' Foscari: B2, B3a, B4a, B3b), Sara and Matteo (her flatmates: B3a, B4a), Lukas (Erasmus, Vienna: B2, B4a): tu, students.
    - il signor Zennaro (the landlord, about seventy, a raincoat and a clipboard: B4a), la signora Pavan (the secretary at Ca' Foscari: B3b), il professor
-     Bortolin (grey beard, a scarf: B3b), uno studente (in the lab at Ca' Foscari, one line: B3b): Lei. */
+     Bortolin (gray beard, a scarf: B3b), uno studente (in the lab at Ca' Foscari, one line: B3b): Lei. */
 const D2B_P = o => Object.assign({ formal:false, city:true, district:'sanpolo', baseFace:{ x:0, y:1 }, answerHow:{ it:'Bene, grazie.', en:'Fine, thanks.' }, greet:{ it:'Ciao', en:'Hi' },
   agenda:[], revisitAgenda:[], promptOffset:{ x:0, y:26 }, place:'Campo Santa Margherita', pron:['She', 'her'], x:-999, y:-999, d2b:true }, o);
 const D2B_NPCS = [
@@ -9439,17 +9446,19 @@ function csEnded(){
 }
 /* a Say it beat (or a What next? option once picked): the task, the tiles */
 function csAsk(s, o = {}){
-  const C = convo.sc; if (!o.keep){ C.beat = s; C.near = {}; C.sig = null; C.miss = 0; C.stall = 0; C.misses = 0; C.got = {}; C.gotSaid = {}; C.tilesOn = false; }
+  const C = convo.sc; if (!o.keep){ C.beat = s; C.near = {}; C.sig = null; C.miss = 0; C.stall = 0; C.misses = 0; C.got = {}; C.gotSaid = {}; C.tilesOn = false; C.help = false; }
   const typed = csTypedBeat(C, s);
   /* the exact prompt (the designer, 16 Nov): en, the English sentence to say; a task with it is only its context, before it */
   const task = s.en ? `${s.task ? `<b>Your turn:</b> ${fill(s.task)} ` : ''}<b>${typed ? 'Say it in Italian (type it)' : 'Say it in Italian'}:</b> “${esc(fill(s.en))}”` : s.task ? `<b>Your turn:</b> ${fill(s.task)}` : '';
   /* a Your turn: note the beat's hint says too (hintSame): not printed; the hint (the longer of the two) says it, and stays with a Consiglio
      (csHint: C.fold) */
+  /* (no hint up front: csHelp. The task is then printed; the hint that says it too comes with the help) */
   if (!o.keep){ const mild = s.task && !s.en && typeof s.hint === 'string' ? fill(s.hint) : '';      // (a hint that changes, a function, is not folded)
     C.fold = mild && hintSame(fill(s.task), mild) ? hintLonger(mild, fill(s.task)) : null; }
+  const fold = C.fold && csHelp(C);
   enqueue(() => {
     if (!convo || convo.sc !== C) return;
-    if (task && !o.keep && !C.fold) _sysLine(`<span class="cs-task">${task}</span>`);
+    if (task && !o.keep && !fold) _sysLine(`<span class="cs-task">${task}</span>`);
     if (typed){
       convo.mode = 'cssay'; builder.hidden = true; choices.hidden = true;
       $('#typerEn').textContent = fill(s.en || String(s.task || '').replace(/<[^>]+>/g, ''));
@@ -9476,16 +9485,30 @@ function csTilesOffer(C){
     C.tilesOn = true; choices.hidden = true; typer.hidden = true; csAsk(C.beat, { keep:true }); };
   _showChoices([{ label:'Stuck? Say it with tiles…', cls:'cs-mode cs-tiles', fn:sure }], { focus:false });
 }
+/* the help (the designer's playtest of 28 Nov: "if it has a 'Say it in Italian' it doesn't need a suggestion unless you mess up 2 times or make an
+   error"): a Say it's hint (Suggerimento: its hint, then its strong one) shows only once the player has missed twice, or made an error a rule
+   names (a wrong form, a slip: its feedback); before that the prompt alone. The help after misses is as it was. Only a Say it with its English
+   sentence (en: "Say it in Italian: …"); a Your turn task without one keeps its hint up front (it is the task's information: the plaque, the
+   guide's date), and so does a beat with hintFirst:true, or whose hint gives a figure its English hasn't (a date: the designer, 18 Nov, "the date
+   should be given in English as a suggestion every time there is a question asking about a date"; scripts/date-lint.js). */
+const csHelp = C => !!(C && (C.help || (C.miss || 0) >= 2 || !C.beat || !C.beat.en || C.beat.hintFirst || csHintFacts(C.beat)));
+function csHintFacts(s){
+  const h = typeof s.hint === 'function' ? s.hint() : s.hint; if (!h) return false;
+  const have = new Set(String(fill(s.en)).match(/\d+/g) || []);
+  return (String(h).replace(/<[^>]+>/g, '').match(/\d+/g) || []).some(n => !have.has(n));
+}
 function csHint(fb, again){
   const C = convo && convo.sc, s = C && C.beat; if (!s) return;
+  if (!fb && !csHelp(C)){ hintEl.hidden = true; return; }
   const step = C.name + ':' + (C.opt ? C.opt.id : C.i), tries = stepTries(convo.st, step);
   const hv = x => typeof x === 'function' ? x() : x;
   const mild0 = s.hint ? fill(hv(s.hint)) : '', strong = s.strong ? fill(hv(s.strong)) : null;
   /* the task folded into the hint (csAsk: C.fold) stays on screen: the stronger hint is added to it, not put in its place */
-  const fold = C.fold && C.beat === s ? C.fold : null, mild = fold || mild0;
+  const fold = C.fold && C.beat === s && csHelp(C) ? C.fold : null, mild = fold || mild0;
   const h0 = again ? strong || mild : hintAfter(tries, mild, strong), h = fold && h0 !== fold ? (hintSame(fold, h0) ? hintLonger(fold, h0) : fold + ' ' + h0) : h0;
   /* a Consiglio and the hint: once if they say the same (showTipHint) */
-  if (fb){ if (fold || (again && strong)) _showTipHint(fb, fold ? h : strong); else _showHint(fb, 'Consiglio'); return; }
+  /* (the help due, csHelp, and no hint said yet with this beat's feedback: the feedback and the hint together, once if they say the same) */
+  if (fb){ if (fold || (again && strong)) _showTipHint(fb, fold ? h : strong); else if (s.en && csHelp(C) && h) _showTipHint(fb, h); else _showHint(fb, 'Consiglio'); return; }
   if (!mild && !(again && strong)){ hintEl.hidden = true; return; }
   _showHint(h, 'Suggerimento');
 }
@@ -9726,7 +9749,8 @@ function csAfterTurn(n, out){
   if (R.idle || R.repeat){ csHint(null); return true; }
   if (!R.ok){
     if (R.progress){ const P = R.parts, nm = P.names; enqueue(() => { if (convo && convo.sc === C) _showHint(`Got it: <b>${esc(csCap(P.echo))}</b>.${nm ? ' Still to say: ' + P.missing.map(i => esc(fill(nm[i] || ''))).filter(Boolean).join(' and ') + '.' : ' Now the rest.'}`, 'Consiglio'); }); save(); return true; }
-    C.miss = (C.miss || 0) + 1; if (C.miss >= 2) csReveal(); enqueue(() => { csHint(R.fb, R.again); csTilesOffer(C); }); save(); return true; }
+    C.miss = (C.miss || 0) + 1; if (C.miss >= 2) csReveal(); if ((R.kind === 'wrong' && R.fb) || R.again) C.help = true;      // (an error a rule names, the same reply twice: the help from now on)
+    enqueue(() => { csHint(R.fb, R.again); csTilesOffer(C); }); save(); return true; }
   /* right: what it changes, then on */
   const s = C.beat;
   if (s.then) try { s.then(R.kind === 'filled' ? csModelKeys(s) : R.kind === 'parts' ? R.parts.keys : R.K); } catch(e){ console.error(e); }
@@ -9767,7 +9791,9 @@ function csBank(npc, groups){
 }
 function csHintFor(n){
   const C = convo && convo.sc; if (!C || !C.beat) return null;
-  const s = C.beat, hv = x => typeof x === 'function' ? x() : x; return s.hint ? { h:fill(hv(s.hint)), strong:s.strong ? fill(hv(s.strong)) : null, step:C.name + ':' + (C.opt ? C.opt.id : C.i) } : null;
+  const s = C.beat, hv = x => typeof x === 'function' ? x() : x, step = C.name + ':' + (C.opt ? C.opt.id : C.i);
+  if (!csHelp(C)) return { h:'', strong:null, step };      // (no help yet: csHelp)
+  return s.hint ? { h:fill(hv(s.hint)), strong:s.strong ? fill(hv(s.strong)) : null, step } : null;
 }
 
 /* ---------- a typed Say it (level 4): the words typed → the script's keys, then the same judge as the tiles ---------- */
@@ -9980,7 +10006,8 @@ dbgField('script', () => { const C = convo && convo.sc; return C ? { id:C.spec.i
     want:C.board.fill ? { ...C.board.fill.want } : null, have:C.board.fill ? boardContents(C.board.fill.bag) : null, pickup:C.board.pickup ? [].concat(C.board.pickup.thing) : null,
     miss:C.bmiss ? { ...C.bmiss.n, all:C.bmiss.all } : {} } : null,
   press:C.press ? C.press.press.buttons.filter(x => !(csRec(C.spec).picked[C.press.id] || []).includes(x.id)).map(x => x.id) : null,
-  pieces:C.beat ? C.beat._pieces.slice() : null, typed:C.beat ? csTypedBeat(C, C.beat) : false, lastTyped:C.lastTyped || null, miss:C.miss || 0 } : null; });
+  pieces:C.beat ? C.beat._pieces.slice() : null, typed:C.beat ? csTypedBeat(C, C.beat) : false, lastTyped:C.lastTyped || null, miss:C.miss || 0, help:csHelp(C),
+  hintShown:hintEl.hidden ? null : hintEl.textContent } : null; });
 window.__csTyped = (id, text) => { const sp = CONVO_SCRIPTS[id]; return sp ? csTyped(sp, text, null) : null; };
 window.__scriptRule3 = (id, words, o) => csRule3(CONVO_SCRIPTS[id], words, o);
 /* tests: a Say it beat judged without the dialog (tests/venezia/answers.js): the beat by its id ('convo.i', or 'convo.i.option'), turns typed
@@ -10460,11 +10487,35 @@ function dictSectionHTML(sec){
     ? `<div class="entry"><button class="play" data-say="${numWord(e.num)}" aria-label="Play ${numWord(e.num)}">${SPK}</button>
         <div><div class="w"><span class="d">${e.num}</span> · ${numWord(e.num)}</div><div class="g">${NUM_EN[e.num]}</div></div></div>`
     : `<div class="entry"><button class="play" data-say="${esc(e.say || e.w)}" aria-label="Play ${esc(e.w)}">${SPK}</button>
-        <div><div class="w">${esc(e.w)}</div><div class="g">${esc(e.en)}</div></div><span class="uses" title="Times you used this correctly">${uses(e.key)}</span></div>`;
+        <div${e.from && e.from.length ? ` title="Also in: ${esc(e.from.join(' · '))}"` : ''}><div class="w">${esc(e.w)}</div><div class="g">${esc(e.en)}</div></div><span class="uses" title="Times you used this correctly">${uses(e.key)}</span></div>`;
   return `<h3>${sec.title}</h3>` + (sec.blocks || []).map(b => (b.note ? `<p class="note">${b.note}</p>` : '') + `<div class="${b.cls || 'dict'}">${b.entries.map(entry).join('')}</div>`).join('')
     + (sec.empty ? `<div class="empty">${sec.empty}</div>` : '');
 }
+/* the dictionary as shown: one entry per Italian word or phrase (the designer's playtest of 28 Nov: "Arrivederci is in there a million times").
+   Merged by studyKey (case, punctuation and accents' apostrophes aside): the first section that teaches it keeps it (its English, with any
+   other English the later ones give, up to three); the sections it also comes from are its tooltip; a block or section left empty goes.
+   dictSections() itself (the data: tests, the next unit's build) is unchanged. */
+function dictShown(){
+  const seen = new Map();
+  return dictSections().map(sec => {
+    const blocks = (sec.blocks || []).map(b => {
+      const entries = [];
+      b.entries.forEach(e => {
+        if (e.num !== undefined){ entries.push(e); return; }
+        const k = studyKey(e.w); if (!k){ entries.push(e); return; }
+        const was = seen.get(k);
+        if (!was){ const c = { ...e, from:[] }; seen.set(k, c); entries.push(c); return; }
+        const t = String(sec.title).replace(/<[^>]+>/g, ''); if (!was.from.includes(t)) was.from.push(t);
+        const ens = String(was.en || '').split(' · ');
+        if (e.en && ens.length < 3 && !ens.some(x => studyKey(x) === studyKey(e.en))) was.en = (was.en ? was.en + ' · ' : '') + e.en;
+      });
+      return { ...b, entries };
+    }).filter(b => b.entries.length);
+    return blocks.length || sec.empty ? { ...sec, blocks } : null;
+  }).filter(Boolean);
+}
 /* the dictionary, as data (tests; the next unit's build) */
+window.__dictShown = () => dictShown().map(sec => ({ title:sec.title, blocks:(sec.blocks || []).map(b => ({ note:b.note || null, entries:b.entries })) }));
 window.__dictData = () => dictSections().map(sec => ({ title:sec.title, blocks:(sec.blocks || []).map(b => ({ note:b.note || null, entries:b.entries })) }));
 /* for the next unit's build (scripts/unit1-words.js, run in Node on this unit's bundle): every word this unit teaches, as its
    dictionary shows them at the end of the unit (the save the unit's UNIT.finishedState() describes; {Me} left for the
@@ -10478,9 +10529,12 @@ window.__unitExport = () => {
 function openDict(){
   if (introOpen) return;
   voicePreload({ dict:true });
-  setTimeout(() => { const i = $('#dictSearch'); if (i) i.oninput = () => filterDict(i.value); }, 0);
+  /* the search field takes the typing at once (the designer's playtest of 28 Nov: "the text you type doesn't appear": the field had no focus, so
+     the letters went nowhere); on a touch screen the field waits for a tap (no keyboard popping up by itself) */
+  setTimeout(() => { const i = $('#dictSearch'); if (!i) return; i.oninput = () => filterDict(i.value);
+    if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) i.focus({ preventScroll:true }); }, 0);
   openModal('');
-  const html = dictSections().map(dictSectionHTML).join('');
+  const html = dictShown().map(dictSectionHTML).join('');
   const people = NPCS.filter(n => S.met[n.id]);
   const ppl = people.length
     ? `<div class="dict people">${people.map(n => `<div class="entry"><div><div class="w">${esc(n.name)}</div><div class="g">${esc(n.where)}</div></div></div>`).join('')}</div>`
@@ -10492,6 +10546,14 @@ function openDict(){
       ${unitHook('dictUsed') !== false ? '<p class="note" style="margin-top:14px">The green counter shows how often you have used a word or phrase correctly.</p>' : ''}</div>`;
 }
 
+/* a letter typed while the dictionary is open and its field has no focus (a click elsewhere on the page) goes into the field, never to the
+   game's keys (E closing the sheet, the tile bank's search behind it) */
+document.addEventListener('keydown', e => {
+  const i = modalOpen && $('#dictSearch'); if (!i || !sheet.contains(i) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target === i){ if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeModal(); } return; }      // (Esc closes the sheet from the field too, as the word check's box does)
+  if (e.target.matches && e.target.matches('input, textarea')) return;
+  if (e.key.length === 1 && e.key !== ' '){ e.stopPropagation(); i.focus({ preventScroll:true }); }      // (the key's own letter then lands in the field)
+}, true);
 /* tests: the words of the typed scripts' model answers (Lessons `from`+) that the OPEN dictionary has no entry for
    (matched on the Italian of each entry, whole words, accents and apostrophes ignored). tests/l08-mi-piace.js */
 window.__dictAudit = (from = 6, to = S.lesson) => {
@@ -12534,7 +12596,7 @@ window.__grammarLint = () => {
 function chapterOf(n){
   if (isTreeKey(n)){ const t = treeOfKey(n); if (!t || !t.study) return null; const s = t.study;     // (a tree node's study page: ui/tree.js)
     return { n, node:t.id, title:t.title, sub:t.en, phrasesTitle:s.phrasesTitle || 'What you say', phrases:s.phrases || [], how:s.how || '', culture:s.culture || '',
-      vocab:s.vocab, exercises:s.exercises || [], doneTitle:'Study page done!', doneGo:'Back to the Albero' }; }
+      vocab:s.vocab, exercises:s.exercises || [], doneTitle:'Study page done!', doneGo:'Done' }; }
   if (!isQuestKey(n)) return LESSONS[n - 1];
   const q = questOfKey(n); if (!q || !q.scheda) return null;
   const s = q.scheda;
@@ -14210,11 +14272,14 @@ function treeStrength(n){
 
 /* ---------- done ---------- */
 /* mark a node done (a lesson's or a quest's end). A locked node is not marked (false); o.quiet: no toast */
+/* the node done last in this session (not saved): the Albero opened next shows the node to play after it (ui/tree.js treeNextOf) */
+const TREE_JUST = { id:null };
 function treeDone(id, o = {}){
   const n = treeNode(id); if (!n) return false;
   if (treeState(n) === 'locked' && !o.force) return false;
   const before = new Set(treeOpenIds()), gateWas = treeGateOpen(n.district), R = treeRec();
   if (!R.done[id]) R.done[id] = Date.now();
+  if (!o.quiet) TREE_JUST.id = id;
   const opened = treeOpenIds().filter(x => !before.has(x)).map(treeNode);
   if (opened.length) R.unseen = true;
   save(); if (typeof fastKnown === 'function') fastKnown();
@@ -14401,10 +14466,37 @@ function handbookPointTo(what, o = {}){
   return true;
 }
 /* the handbook at the Albero (a node's panel open) */
-function openAlbero(id){ if (modalOpen && !sheet.classList.contains('book')) closeModal(); TREEUI.sel = id && treeNode(id) ? id : null; TREEUI.cards = null; if (id && treeNode(id)) TREEUI.district = treeNode(id).district; openHandbook(null, { tab:'albero' }); }
+/* o.plain: no node shown for you (the tests' __debug.treeOpen()); with no id, after a node is done, the next one is shown (treeNextOf) */
+function openAlbero(id, o = {}){ if (id || o.plain) TREE_JUST.id = null; if (modalOpen && !sheet.classList.contains('book')) closeModal(); TREEUI.sel = id && treeNode(id) ? id : null; TREEUI.cards = null; if (id && treeNode(id)) TREEUI.district = treeNode(id).district; openHandbook(null, { tab:'albero' }); }
+
+/* the node to show after node id is done (the designer's playtest of 28 Nov: "it should take you to the tree to show you the next node that you have
+   chosen"): of its open children the lead begun (la tua pista), else the first open one; with none, the district's open node begun first, else its
+   first open node (in the tree's order); else none */
+function treeNextOf(id){
+  const n = treeNode(id); if (!n) return null;
+  const open = L => L.filter(x => treeState(x) === 'open'), pick = L => L.find(x => treeBegun(x.id)) || L[0] || null;
+  const kids = open(treeChildren(id)), D = treeDistrict(n.district);
+  const order = []; if (D){ const walk = x => { order.push(x); treeChildren(x.id).forEach(walk); }; D.nodes.filter(x => !x.parent).forEach(walk); }
+  const k = pick(kids) || pick(open(order));
+  return k ? k.id : null;
+}
+/* a card brought into view (the tree's own scroll sideways, the page's down) */
+function treeScrollTo(id){
+  const b = sheet.querySelector(`[data-al-node="${CSS.escape(id)}"]`); if (!b) return;
+  const wrap = sheet.querySelector('.al-wrap'), body = $('#hbBody');
+  if (wrap && wrap.scrollWidth > wrap.clientWidth + 1){ const w = wrap.getBoundingClientRect(), r = b.getBoundingClientRect(); wrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2); }
+  if (body){ const w = body.getBoundingClientRect(), r = b.getBoundingClientRect(); body.scrollTop += (r.top + r.height / 2) - (w.top + w.height / 2); }
+}
 
 /* ---------- the page ---------- */
 function renderTree(){
+  /* opened afresh (not drawn again while open) after a node was done: the next node shown (its district, the tree scrolled to it, its card ringed:
+     TREEUI.focus; a tap opens its panel); any panel left open from before closed */
+  const fresh = !sheet.querySelector('.al-body');
+  if (fresh){ TREEUI.focus = null;
+    if (TREE_JUST.id && (TREEUI.tutor === null || TREEUI.tutor === undefined)){      // (not over the tutorial's first time)
+      const nx = treeNextOf(TREE_JUST.id); if (nx){ TREEUI.focus = nx; TREEUI.sel = null; TREEUI.cards = null; TREEUI.district = treeNode(nx).district; } }
+    TREE_JUST.id = null; }
   const R = treePeek();
   if (R && (R.unseen || R.point)){ delete R.unseen; delete R.point; save(); }
   const D = treeCurDistrict(); if (!D){ hbTab = 'lesson'; renderHandbook(); return; }
@@ -14436,7 +14528,8 @@ function renderTree(){
     </div>
     <div class="al-panel-wrap" id="treePanelWrap" ${TREEUI.sel ? '' : 'hidden'}><div class="al-backdrop" data-al-close></div><section class="al-panel" id="treePanel" role="dialog" aria-label="Node"></section></div>`;
   treeGateLine(); treeCenter();
-  if (TREEUI.sel) renderTreePanel();
+  if (TREEUI.sel){ renderTreePanel(); if (fresh) treeScrollTo(TREEUI.sel); }
+  else if (TREEUI.focus && fresh) treeScrollTo(TREEUI.focus);
   hbAfterRender();
 }
 /* a tree wider than the page: scrolled so its core nodes (the top row) are in the middle */
@@ -14483,7 +14576,7 @@ const treeWordsLabel = n => { const k = treeWordCount(n); return n.soon && !k ? 
 function treeCard(n){
   const st = treeState(n), sel = TREEUI.sel === n.id;
   const lv = n.lesson || n.lessonNo ? `Lezione ${n.lesson || n.lessonNo}` : `Livello ${n.depth}`;      // (lessonNo: a core node whose lesson isn't built yet)
-  return `<button class="tn tn-${st}${sel ? ' sel' : ''}${n.depth <= TREE_GATE_DEPTH ? ' gate' : ''}" data-al-node="${esc(n.id)}" aria-label="${esc(n.title)}: ${TREE_STATE_IT[st]}">
+  return `<button class="tn tn-${st}${sel ? ' sel' : ''}${TREEUI.focus === n.id ? ' next' : ''}${n.depth <= TREE_GATE_DEPTH ? ' gate' : ''}" data-al-node="${esc(n.id)}" aria-label="${esc(n.title)}: ${TREE_STATE_IT[st]}">
       <span class="tn-top"><span class="tn-lv">${lv}</span><span class="tn-st">${st === 'done' ? '✓ ' : st === 'locked' ? TREE_LOCK : ''}${TREE_STATE_IT[st]}</span></span>
       <span class="tn-t">${esc(n.title)}</span>
       <span class="tn-en">${esc(n.en)}</span>
@@ -14497,7 +14590,7 @@ function treeCard(n){
 const treeForkN = n => n && n.parent ? treeChildren(n.parent).length : 0;
 const treeOtherName = n => treeForkN(n) > 2 ? "Un'altra pista" : "L'altra pista";
 const treeLeadTag = n => { const L = treeLeadOf(n); return !L ? '' : L === 'mine' ? '<span class="tn-lead mine">La tua pista</span>' : `<span class="tn-lead other">${treeOtherName(n)}</span>`; };
-/* a node's handbook entry: its words (the Vocabolario) and how they are used (node.howto), folded */
+/* a node's handbook entry: its words (the Vocabolario) and how they are used (node.howto), folded (the study page's Studia tab, under the Vocabolario) */
 function treeHowtoHTML(n){
   const W = n.words || [], H = n.howto;
   if (!W.length && !H) return '';
@@ -14507,7 +14600,10 @@ function treeHowtoHTML(n){
     </details>`;
 }
 
-/* ---------- a node's panel ---------- */
+/* ---------- a node's panel ----------
+   (the designer's playtest of 28 Nov: "the nodes have too much text". Only the state, the name, the description, the number of new words and the
+   buttons; where to go is the map's (Show it on the map), the words and how to use them the study page's (its Studia tab) and the handbook's notes;
+   a locked node says in one line what opens it; a done node's flashcards wait behind their button) */
 function renderTreePanel(){
   const el = $('#treePanel'), wrap = $('#treePanelWrap'), n = treeNode(TREEUI.sel);
   if (!el || !wrap) return;
@@ -14515,38 +14611,33 @@ function renderTreePanel(){
   if (!n){ wrap.hidden = true; return; }
   const b = sheet.querySelector(`[data-al-node="${CSS.escape(n.id)}"]`); if (b) b.classList.add('sel');
   wrap.hidden = false;
-  const st = treeState(n), k = treeWordCount(n), s = treeStrength(n);
+  const st = treeState(n), k = treeWordCount(n), L = st === 'open' ? treeLeadOf(n) : null;
   const head = `<button class="x tp-x" data-al-close aria-label="Close">×</button>
-    <p class="kicker">${n.lesson || n.lessonNo ? `Lezione ${n.lesson || n.lessonNo} · ` : ''}Livello ${n.depth} · ${TREE_STATE_IT[st]}${n.placeholder ? ' · placeholder' : ''}</p>
+    <p class="kicker">${st === 'done' ? '✓ ' : st === 'locked' ? TREE_LOCK + ' ' : ''}${TREE_STATE_IT[st]}${L === 'mine' ? ' · La tua pista' : L === 'other' ? ' · ' + treeOtherName(n) : ''}${n.placeholder ? ' · placeholder' : ''}</p>
     <h3 class="tp-t">${esc(n.title)}</h3><p class="sub">${esc(n.en)}</p>`;
-  const who = `<p class="tp-who">${TREE_PIN}<span><b>${esc(n.person.name)}</b> · ${esc(n.place.name)}</span></p>`;
-  const fromLesson = n.lesson && LESSONS[n.lesson - 1] && hasVocabCheck(n.lesson);
-  const words = `<p class="tp-words">${k ? `<b>${k}</b> ${fromLesson ? 'words in its Vocabolario' : 'new words'}` : 'Its words: coming soon'}${s ? ` · ${s.from === 'practice' ? `strength <b>${Math.round(s.v * 100)}%</b>` : `<b>${s.seen}/${s.total}</b> seen`} ${treeMeter(n, 'big')}` : ''}</p>`;
+  const words = `<p class="tp-words">${k ? `<b>${k}</b> new words` : 'Its words: coming soon'}</p>`;
+  const back = '<button class="btn" data-al-close>Back</button>';
   let body = '';
   if (st === 'open'){
-    body = `<h4>Dove andare · where to go</h4>${who}
-      ${n.where ? `<p>${n.where}</p>` : ''}
-      ${n.soon ? `<p class="tp-soon"><b>Coming soon.</b> ${n.soon === true ? 'This task is still being written: its person is not there yet.' : n.soon}</p>` : ''}
-      ${treeLeadOf(n) === 'other' ? (treeForkN(n) > 2 ? `<p class="tp-lead"><b>${treeOtherName(n)}</b>: one of the ${treeForkN(n)} leads, not the one you took first. It stays open: play it whenever you like, each tells its own part of the story.</p>`
-        : '<p class="tp-lead"><b>L\'altra pista</b>: the lead you didn\'t take first. It stays open: play it whenever you like, it tells the rest of the story.</p>') : ''}
-      ${words}
-      ${treeHowtoHTML(n)}
-      ${treeStudyRow(n)}
-      <div class="cta">${n.study && !treeStudyDone(n.id) ? `<button class="btn primary" data-al-study="${esc(n.id)}">📖 Studia · the words first</button><button class="btn" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>`
-        : `<button class="btn primary" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>${n.study ? `<button class="btn" data-al-study="${esc(n.id)}">📖 Studia</button>` : ''}`}<button class="btn" data-al-close>Back to the Albero</button></div>`;
+    const study = n.study && !treeStudyDone(n.id);
+    body = `${words}${n.soon ? '<p class="tp-soon"><b>Coming soon.</b></p>' : ''}
+      <div class="cta">${study ? `<button class="btn primary" data-al-study="${esc(n.id)}">📖 Studia</button><button class="btn" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>`
+        : `<button class="btn primary" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>${n.study ? `<button class="btn" data-al-study="${esc(n.id)}">📖 Studia</button>` : ''}`}${back}</div>`;
     TREEUI.panel = { id:n.id, state:st, kind:'where' };
   } else if (st === 'locked'){
     const why = treeLockedBy(n);
-    const line = why.kind === 'parent' ? `Opens when you finish <b><i>${esc(why.node.title)}</i></b>, the node above it (Livello ${why.node.depth}).`
+    const line = why.kind === 'parent' ? `Opens when you finish <b><i>${esc(why.node.title)}</i></b>.`
       : why.kind === 'continues' ? `Part 2: opens once you have done <b><i>${esc(why.node.title)}</i></b>${treeDistrict(why.node.district) ? ` (${esc(treeDistrict(why.node.district).title)})` : ''}.`
       : why.kind === 'needs' ? why.line
-      : why.kind === 'lesson' ? `Opens with <b>Lezione ${why.n}${LESSONS[why.n - 1] ? ` · <i>${esc(LESSONS[why.n - 1].title)}</i>` : ''}</b>${why.n > 1 ? `, after Lezione ${why.n - 1}` : ''}.`
-      : `Opens at the gate of ${why.district ? `<b>${esc(why.district.title)}</b>` : 'the district before'}: levels 1 and 2 done there.`;
+      : why.kind === 'lesson' ? `Opens with <b>Lezione ${why.n}${LESSONS[why.n - 1] ? ` · <i>${esc(LESSONS[why.n - 1].title)}</i>` : ''}</b>.`
+      : `Opens at the gate of ${why.district ? `<b>${esc(why.district.title)}</b>` : 'the district before'}.`;
     const go = why.node ? `<button class="btn primary" data-al-go="${esc(why.node.id)}">Go to <i>${esc(why.node.title)}</i></button>` : '';
-    body = `<h4>${TREE_LOCK} Chiuso · locked</h4><p class="tp-why">${line}</p>${who}${words}<div class="cta">${go}<button class="btn" data-al-close>Back to the Albero</button></div>`;
+    body = `<p class="tp-why">${line}</p>${words}<div class="cta">${go}${back}</div>`;
     TREEUI.panel = { id:n.id, state:st, kind:'locked', by:why.node ? why.node.id : why.kind };
   } else {
-    body = `${words}${treeCardsHTML(n)}${n.study ? `<div class="cta"><button class="btn" data-al-study="${esc(n.id)}">📖 Studia · the study page again</button></div>` : ''}${treeHowtoHTML(n)}${who}`;
+    const cards = TREEUI.cards && TREEUI.cards.id === n.id;
+    body = cards ? treeCardsHTML(n) : words;
+    body += `<div class="cta">${!cards && treeWords(n).length ? `<button class="btn primary" data-al-card="open">Ripassa · flashcards</button>` : ''}${n.study ? `<button class="btn" data-al-study="${esc(n.id)}">📖 Studia</button>` : ''}${back}</div>`;
     TREEUI.panel = { id:n.id, state:st, kind:'cards' };
   }
   el.innerHTML = head + designerNodeHTML(n) + body;
@@ -14572,6 +14663,7 @@ function treeCardsHTML(n){
     </div>`;
 }
 function treeCardAct(a){
+  if (a === 'open'){ const m = treeNode(TREEUI.sel); if (!m) return; TREEUI.cards = { id:m.id, i:0, flipped:false, knew:0, done:false }; renderTreePanel(); return; }
   const n = treeNode(TREEUI.sel), C = TREEUI.cards; if (!n || !C) return;
   const W = treeWords(n), w = W[C.i];
   if (a === 'flip'){ C.flipped = !C.flipped; const R = treeRec(); R.seen[n.id] = Math.max(R.seen[n.id] || 0, C.i + 1); save(); if (!C.flipped) speak(vcSay(w)); }
@@ -14619,7 +14711,7 @@ sheet.addEventListener('click', e => {
   if (e.target.closest('[data-say]')) return;                       // a play button (ui/handbook.js speaks it)
   const dist = e.target.closest('[data-al-district]'); if (dist && !dist.disabled){ TREEUI.district = +dist.dataset.alDistrict; TREEUI.sel = null; renderTree(); return; }
   const card = e.target.closest('[data-al-card]'); if (card && !card.disabled){ treeCardAct(card.dataset.alCard); return; }
-  const node = e.target.closest('[data-al-node]'); if (node){ TREEUI.sel = node.dataset.alNode; TREEUI.cards = null; renderTreePanel(); return; }
+  const node = e.target.closest('[data-al-node]'); if (node){ TREEUI.sel = node.dataset.alNode; TREEUI.cards = null; if (TREEUI.focus){ TREEUI.focus = null; sheet.querySelectorAll('.tn.next').forEach(b => b.classList.remove('next')); } renderTreePanel(); return; }
   const go = e.target.closest('[data-al-go]'); if (go){ TREEUI.sel = go.dataset.alGo; TREEUI.cards = null; renderTreePanel(); return; }
   const map = e.target.closest('[data-al-map]'); if (map){ treeShowOnMap(map.dataset.alMap); return; }
   const st = e.target.closest('[data-al-study]'); if (st){ openTreeStudy(st.dataset.alStudy); return; }
@@ -14643,7 +14735,8 @@ function treeDbg(){
   return { shown:treeShown(), districts:TREE.map(D => ({ id:D.id, title:D.title, open:treeDistrictOpen(D.id), gate:treeGate(D.id) })), nodes,
     gate:Object.fromEntries(TREE.map(D => [D.id, treeGateOpen(D.id)])),
     save:{ done:Object.keys(R.done || {}), seen:{ ...(R.seen || {}) }, unseen:!!R.unseen, point:R.point ? R.point.what : null, begun:Object.keys(R.begun || {}), lead:{ ...(R.lead || {}) } },
-    page:{ open, list:treeListMode(), district:open ? TREEUI.district : null, sel:open ? TREEUI.sel : null, panel:open && TREEUI.sel && TREEUI.panel && TREEUI.panel.id === TREEUI.sel ? { ...TREEUI.panel } : null,
+    next:TREE_JUST.id ? treeNextOf(TREE_JUST.id) : null,
+    page:{ open, list:treeListMode(), district:open ? TREEUI.district : null, sel:open ? TREEUI.sel : null, focus:open ? TREEUI.focus || null : null, panel:open && TREEUI.sel && TREEUI.panel && TREEUI.panel.id === TREEUI.sel ? { ...TREEUI.panel } : null,
       cards:open && TREEUI.cards ? { ...TREEUI.cards } : null, point:!!sheet.querySelector('.hb-al-btn.hb-point') },
     tutor:{ seen:!!(R.tutor && R.tutor.done), on:TREEUI.tutor !== null && TREEUI.tutor !== undefined, step:TREEUI.tutor, hud:!!document.querySelector('.al-coach-hud') },
     studyPage:TSTUDY.id && modalOpen && sheet.classList.contains('tstudy') ? { id:TSTUDY.id, tab:TSTUDY.tab } : null,
@@ -14664,9 +14757,9 @@ Object.assign(window.__debug, {
     path.forEach(n => treeDone(n.id, { quiet:n.id !== id, force:true }));
     return true;
   },
-  treeReset(){ delete S.tree; TREEUI.sel = null; TREEUI.cards = null; save(); renderHUD(); treeRefresh(); },
+  treeReset(){ delete S.tree; TREE_JUST.id = null; TREEUI.sel = null; TREEUI.cards = null; save(); renderHUD(); treeRefresh(); },
   treePoint(line){ if (!modalOpen) openHandbook(); return handbookPointTo('albero', line ? { line } : {}); },
-  treeOpen(id){ openAlbero(id || null); return !!(modalOpen && hbTab === 'albero'); },
+  treeOpen(id){ openAlbero(id || null, { plain:true }); return !!(modalOpen && hbTab === 'albero'); },
   treeAddDistrict(d, at){ TREE.push(d); if (at !== undefined && at >= 0 && at < TREE.length - 1) TREE.splice(at, 0, TREE.pop()); return treeLint(); },
   /* the Albero's tutorial: start it as the first time (true), or mark it seen (false: the HUD's line gone) */
   treeTutor(on = true){ if (on){ const R = treeRec(); delete R.tutor; return treeTutorStart(); } return treeTutorSeen(); },
@@ -14678,12 +14771,6 @@ Object.assign(window.__debug, {
    (the handbook's practice formats). Open any time from the Albero (the node's panel: 📖 Studia), before or after its story. The key 't:<id>'. */
 const TSTUDY = { id:null, tab:'studia' };
 const treeStudyOpen = () => modalOpen && sheet.classList.contains('tstudy');
-function treeStudyRow(n){
-  if (!n.study) return '';
-  const r = treeStudyPeek(n.id) || {}, done = treeStudyDone(n.id);
-  return `<p class="tp-study${done ? ' done' : ''}"><b>${done ? '✓ Studiato' : 'Prima: studia'}</b> · ${done ? 'the study page is done: the story can start.' : `the study page shows and practises the node's words${n.studyFirst ? ', and the story starts once it is done' : ''}.`}
-    <span class="tp-study-steps"><i class="${r.words ? 'on' : ''}">Words${r.words ? ' ✓' : ''}</i><i class="${r.practice ? 'on' : ''}">Practice${r.practice ? ' ✓' : ''}</i>${n.study.numbers ? `<i class="${r.numbers ? 'on' : ''}">Numeri${r.numbers ? ' ✓' : ''}</i>` : ''}</span></p>`;
-}
 function openTreeStudy(id, tab){
   const n = treeNode(id); if (!n || !n.study || introOpen) return false;
   TSTUDY.id = id; TSTUDY.tab = tab || 'studia';
@@ -14728,9 +14815,10 @@ function renderTreeStudy(){
       ${(St.sections || []).map(x => `<section class="ts-sec" id="ts-${esc(x.id || '')}"><h3>${esc(x.title)}</h3>${x.html}</section>`).join('')}
       ${(L.phrases || []).length ? `<h3>${esc(L.phrasesTitle)}</h3><div class="phrases">${L.phrases.map(card).join('')}</div>` : ''}
       <section id="hb-vocab">${renderVocabSection(L)}</section>
+      ${n.howto ? treeHowtoHTML(n) : ''}
       <div class="cta">${locked ? `<button class="btn primary" data-tab="words">Learn the words · ${words}</button>`
         : !pDone ? `<button class="btn primary" data-tab="practice">Start the practice · ${L.exercises.length} questions</button>`
-        : St.numbers && !nDone ? `<button class="btn primary" data-tab="numeri">The numbers · ${esc(St.numbers.title || 'Numeri')}</button>` : '<button class="btn primary" data-close>Back to the game</button>'}</div>`;
+        : St.numbers && !nDone ? `<button class="btn primary" data-tab="numeri">The numbers · ${esc(St.numbers.title || 'Numeri')}</button>` : '<button class="btn primary" data-close>Done</button>'}</div>`;
   }
 }
 /* the handbook's modal click handler asks this (ui/handbook.js) */
@@ -14823,7 +14911,7 @@ function treeComplete(id, o = {}){
     sections:[...(pills ? [{ title:'New in your tile bank: the Frasi fatte', html:`<div class="tc-tiles">${pills}</div><p class="note">They are in every conversation's bank from now on.</p>` }] : []),
       { title:`Your words: ${W.length}`, html:`<div class="tc-words">${words}</div><p class="note">They are flashcards on the Albero now (tap the node), and in your dictionary.</p>` },
       ...(kids.length ? [{ title:'Now open on the Albero', html:`<div class="tc-nodes">${opened}</div>` }] : [])],
-    stats:o.stats, next:{ html:`<b>L'Albero.</b> Choose your next node: the lead you picked, or ${kids.length > 2 ? 'another one' : 'the other one'}.`, go:{ label:'Open the Albero', fn:() => { closeModal(); openAlbero(id); } } },
+    stats:o.stats, next:{ html:`<b>L'Albero.</b> Choose your next node: the lead you picked, or ${kids.length > 2 ? 'another one' : 'the other one'}.`, go:{ label:'Open the Albero', fn:() => { closeModal(); TREE_JUST.id = id; openAlbero(); } } },
     onClose:o.onClose });
   CARD = { kind:'complete', title:`${n.title}: fatto!`, node:id };
   return true;
@@ -30368,6 +30456,7 @@ const D2B_STORY = {
   tick(dt){ d2bFrameTick(dt); if ((D2B_T.t += dt) > 0.4){ D2B_T.t = 0; d2bArrange(); } },
   door(d){
     if (!d) return undefined;
+    if (d.lmCard === 'varotari' && VZD.id === 'sanpolo') d2bSeenCard('margherita');      // (the campo's look: its card in the handbook's notes; the card itself is world/dplaces.js's)
     if (d.id === 'd2b:bacheca'){ if (typeof d2b2Bacheca === 'function' && d2b2Bacheca()) return true; d2bBachecaCard(); return true; }
     if (d.id === 'd2b:foscari'){ d2bCard('foscari'); return true; }
     return undefined;
@@ -30409,8 +30498,11 @@ function d2bCut(npc, l, more){
 function d2bCard(id, o = {}){
   const C = D2B_CARDS[id]; if (!C) return false;
   D2B_T.card = id;
-  let img = ''; try { if (VZ_CITY[S.scene]){ const p = id === 'foscari' ? VZ.d2bFoscari : VZ.d2bBacheca;
-    if (p) img = vzSnapshot(id === 'foscari' ? { x:p.x, y:p.y - 9 * VZ_M, z:0.62, key:'d2b:' + id } : { x:p.x - 3 * VZ_M, y:p.y - 4 * VZ_M, z:0.75, key:'d2b:' + id }); } } catch (e){ img = ''; }
+  /* the picture: Ca' Foscari's front; the campo's, the Scuola dei Varotari framed whole as its look's card frames it (the playtest of 28 Nov: the old
+     frame, off the noticeboard, showed the campo's paving and no building) */
+  let img = ''; try { if (VZ_CITY[S.scene]){ const p = id === 'foscari' ? VZ.d2bFoscari : null, l = id === 'margherita' && vzDLandmarks().find(k => k.id === 'varotari');
+    if (p) img = vzSnapshot({ x:p.x, y:p.y - 9 * VZ_M, z:0.62, key:'d2b:' + id });
+    else if (l) img = vzSnapshot(vzLmFrame(l, { key:'d2b:' + id })); } } catch (e){ img = ''; }
   openInfoCard({ kicker:'Venezia · history', title:C.title, sub:C.sub, img, html:`<p>${esc(C.text)}</p>`, cls:'v1-card', onClose:o.onClose });
   return true;
 }
@@ -30422,7 +30514,7 @@ function d2bSeenCard(k){ const R = d2BRec(); R.cards = R.cards || {}; R.cards[k]
 /* a node's start: begun (the frame's d2Begin: the altra answer kept), its record's step */
 function d2bBegin(id, step){ const R = d2bRec(D2B_KEYS[id]); if (!treeBegun(id)) d2Begin(id); R.altra = d2bAltraOf(id); if (step) R.step = step; save(); renderHUD(); return R; }
 /* l'altra pista as the branch's stories read it: the frame's d2Altra, except that B4a's (B3b done first: Giulia home, without a voice) holds only when B3b
-   moved the exam (its own altra version is Lukas's enrolment, and the exam stays on Friday) */
+   moved the exam (its own altra version is Lukas's enrollment, and the exam stays on Friday) */
 function d2bAltraOf(id){ const a = d2Altra(id); if (id === 'd2-b4a') return a && !(d2bPeek('b3b') || {}).altra; return a; }
 /* the study page first (node.studyFirst): the person's line and the button */
 function d2bStudyFirst(npc, id, line){
@@ -30461,6 +30553,15 @@ Object.assign(window.__debug, {
   d2bStudyEx:id => ((treeNode(id) || {}).study || {}).exercises || [],
   d2bStudy(id){ const r = treeStudyRec(id); r.words = r.practice = true; save(); renderHUD(); return treeStudyDone(id); },
   d2bRule3:id => treeRule3().find(n => n.id === id),
+  /* a node's word cards and its script's tiles, their English (the flashcards': the spelling checks) */
+  d2bEnglish:id => { const n = treeNode(id) || {}, sc = n.script && CONVO_SCRIPTS[n.script];
+    return [...(n.words || []).map(w => w.en), ...(n.extra || []).map(w => w.en), ...Object.values((sc && sc.tiles) || {}).map(t => t.en)].filter(Boolean); },
+  /* a landmark's look of San Polo opened as E opens it (the engine's enterDoor: the story hooks first): { ok, card (VZ_POICARD.dcard), img (a picture) } */
+  d2bLook(lmId){
+    const d = vzDistrictDoors({ x:-1e9, y:-1e9, w:2e9, h:2e9 }).find(q => q.lmCard === lmId); if (!d) return { ok:false };
+    enterDoor(d); const im = document.querySelector('#sheet img');
+    return { ok:true, card:VZ_POICARD.dcard || null, img:!!VZ_POICARD.img, src:im ? im.src.slice(0, 30) : null, seen:!!((S.d2b || {}).cards || {}).margherita };
+  },
   /* you beside someone or somewhere of the branch: 'bacheca' (the board), 'porta' (Giulia's door), 'casa' (in the flat, in front of the table),
      'foscari' (Ca' Foscari's door), 'cortile' (inside, by the well), 'segreteria' (upstairs, at the counter), 'lab' (the language lab), or a person's id */
   d2bHere(where){
@@ -30515,14 +30616,14 @@ const D2B2H = (it, en, highlight, gloss) => ({ who:'d2b-giulia', it, en, gloss, 
 /* ---------- the words (the study page's list: its Vocabolario) ---------- */
 const D2B2_WORDS = [
   { it:"l'appartamento", g:'m', en:'flat', also:['appartamento', 'appartamenti', "nell'appartamento"], note:"L'appartamento è al terzo piano." },
-  { it:'la stanza', g:'f', en:'room', also:['stanza', 'stanze'], note:'La stanza libera: the free room.' },
+  { it:'la stanza', g:'f', en:'room', also:['stanza', 'stanze'], note:'La stanza libera: the room that’s available.' },
   { it:'la camera (da letto)', g:'f', en:'bedroom', say:'la camera', also:['camera', 'camere'], note:'Ci sono tre camere. (Unit 1: the hotel’s camera.)' },
   { it:'il soggiorno', g:'m', en:'living room', also:['soggiorno', 'soggiorni'], note:'Il soggiorno, con due finestre sul rio.' },
   { it:'la cucina', g:'f', en:'kitchen', also:['cucina', 'cucine'], note:'La cucina è piccola, ma c’è un tavolo grande.' },
   { it:'il bagno', g:'m', en:'bathroom', also:['bagno', 'bagni'], note:'C’è un solo bagno, per tre.' },
   { it:"l'ingresso", g:'m', en:'entrance hall', also:['ingresso'], note:'Entra: questo è l’ingresso.' },
   { it:'le scale', g:'f pl', en:'stairs', also:['scale', 'scala'], note:'Senza ascensore: tante scale!' },
-  { it:'il piano', g:'m', en:'floor (a storey)', also:['piano', 'piani'], note:'Al primo, al secondo, al terzo piano.' },
+  { it:'il piano', g:'m', en:'floor (of a building)', also:['piano', 'piani'], note:'Al primo, al secondo, al terzo piano.' },
   { it:'il tetto', g:'m', en:'roof', also:['tetto', 'tetti', 'sul tetto'], note:'L’altana è sul tetto.' },
   { it:'il giardino', g:'m', en:'garden', also:['giardino', 'giardini'], note:'Non c’è un giardino.' },
   { it:'abitare', en:'to live (somewhere)', also:['abito', 'abiti', 'abita', 'abitano', 'abitiamo', 'abitate'], note:'Abito a Venezia · abito in Campo Santa Margherita · Quante persone abitano qui?' },
@@ -30530,7 +30631,7 @@ const D2B2_WORDS = [
   { it:"l'annuncio", g:'m', en:'ad, notice', also:['annuncio', 'annunci'], note:'Il mio annuncio è lì da una settimana.' },
   { it:'il coinquilino / la coinquilina', g:'m', en:'flatmate', say:'il coinquilino, la coinquilina', also:['coinquilino', 'coinquilina', 'coinquilini', 'coinquiline'], note:'Cerco coinquilino!' },
   { it:"l'affitto", g:'m', en:'rent', also:['affitto', 'affitti'], note:'L’affitto è quattrocentocinquanta euro al mese.' },
-  { it:'libero / libera', en:'free, vacant', also:['libero', 'libera', 'liberi', 'libere'], note:'Una stanza libera.' },
+  { it:'libero / libera', en:'available, vacant', also:['libero', 'libera', 'liberi', 'libere'], note:'Una stanza libera.' },
   { it:"l'altana", g:'f', en:'a Venetian roof terrace (a wooden platform on the roof)', also:['altana', 'altane', "un'altana"], note:'Sul tetto… l’altana! Da lì si vede tutta Venezia.' },
 ];
 /* what the tiles and the lines need besides (not cards: the dictionary has them) */
@@ -30559,8 +30660,9 @@ const D2B2_HOWTO = { title:"La casa: c'è / ci sono, al terzo piano", html:`
 
 /* ---------- the conversations ---------- */
 const D2B2_TU = { id:'tu', test:K => K.some(k => ['ilsuo', 'lasua', 'aiutarla', 'entri'].includes(k)), near:true, fb:'Giulia and Lukas are students: <i>tu</i> (<b>il tuo, la tua, aiutarti, entra</b>); <i>il suo, aiutarla, entri</i> are for <i>Lei</i>.' };
-/* the new ad's lines, written on Giulia's sheet as each is said (the board: d2b-annuncio-nuovo's regions riga1…riga5) */
-const D2B2_RIGA = (n, text) => ({ board:{ add:[[{ id:'riga' + n, kind:'d2briga', label:text, at:'riga' + n, take:false, w:0.72, a:0.12 }, { appear:'pop' }]] } });
+/* the new ad's lines, written on Giulia's sheet as each is said (the board: d2b-annuncio-nuovo's regions riga1…riga5; each line its row: 0.8 of the sheet's
+   width, 0.105 of its height; its text fitted to the row by units/venezia/styles.css, never over the next: the playtest of 28 Nov) */
+const D2B2_RIGA = (n, text) => ({ board:{ add:[[{ id:'riga' + n, kind:'d2briga', label:text, at:'riga' + n, take:false, w:0.8, a:0.098 }, { appear:'pop' }]] } });
 const D2B2_SCRIPT = convoScript({
   id:'d2b2', level:2, label:"L'annuncio",
   rec:() => d2bRec('b2').sc,
@@ -30573,10 +30675,10 @@ const D2B2_SCRIPT = convoScript({
     iltuo:{ label:'Il tuo', en:'your (tu; + a masculine thing)', cl:true }, ilsuo:{ label:'Il suo', en:'your (Lei); his, her', cl:true }, annuncio:{ label:'annuncio', en:'ad, notice' },
     ee:{ label:'è', en:'is' }, troppo:{ label:'troppo', en:'too (much)' }, corto:{ label:'corto', en:'short' }, lungo:{ label:'lungo', en:'long' },
     posso:{ label:'Posso', en:'can I…?', q:true, cl:true }, aiutarti:{ label:'aiutarti', en:'help you (tu)' }, aiutarla:{ label:'aiutarla', en:'help you (Lei)' },
-    stanza:{ label:'stanza', en:'room' }, camera:{ label:'camera', en:'bedroom' }, libera:{ label:'libera', en:'free (feminine)' }, libero:{ label:'libero', en:'free (masculine)' },
+    stanza:{ label:'stanza', en:'room' }, camera:{ label:'camera', en:'bedroom' }, libera:{ label:'libera', en:'available (feminine)' }, libero:{ label:'libero', en:'available (masculine)' },
     in:{ label:'in', en:'in' }, unappartamento:{ label:'un appartamento', en:'a flat' }, unacasa:{ label:'una casa', en:'a house' }, campo:{ label:'Campo Santa Margherita', en:'Campo Santa Margherita', keep:true },
     lappartamento:{ label:"L'appartamento", en:'the flat', cl:true }, al:{ label:'al', en:'on the, at the' }, nel:{ label:'nel', en:'in the' }, terzo:{ label:'terzo', en:'third' }, secondo:{ label:'secondo', en:'second' },
-    piano:{ label:'piano', en:'floor (a storey)' },
+    piano:{ label:'piano', en:'floor (of a building)' },
     cisono:{ label:'ci sono', en:'there are' }, ce:{ label:"c'è", en:'there is' }, tre:{ label:'tre', en:'three' }, camere:{ label:'camere', en:'bedrooms' },
     unacucina:{ label:'una cucina', en:'a kitchen' }, unbagno:{ label:'un bagno', en:'a bathroom' }, unsoggiorno:{ label:'un soggiorno', en:'a living room' }, ungiardino:{ label:'un giardino', en:'a garden' }, e:{ label:'e', en:'and' },
     non:{ label:'Non', en:'not', cl:true }, ma:{ label:'ma', en:'but' }, unaltana:{ label:"un'altana", en:'a roof terrace (an altana)' }, sultetto:{ label:'sul tetto', en:'on the roof' }, sotto:{ label:'sotto', en:'under' }, incucina:{ label:'in cucina', en:'in the kitchen' },
@@ -30631,7 +30733,7 @@ const D2B2_SCRIPT = convoScript({
         D2B2H('Allora. Siamo al terzo piano, senza ascensore: tante scale!', 'Right. We’re on the third floor, no lift: lots of stairs!', 'scale', { 'al terzo piano':'on the third floor', 'senza ascensore':'no lift', 'tante scale':'lots of stairs' }),
         D2B2H("Qui c'è l'ingresso, e poi il soggiorno, con due finestre sul rio.", 'Here’s the entrance, then the living room, with two windows on the canal.', ['ingresso', 'soggiorno'], { "c'è":'there is', "l'ingresso":'the entrance hall', 'il soggiorno':'the living room', 'due finestre':'two windows', 'sul rio':'on the canal' }),
         D2B2H("La cucina è piccola, ma c'è un tavolo grande. Il bagno è uno solo, per tre… eh.", 'The kitchen’s small, but there’s a big table. There’s only one bathroom, for three… well.', ['cucina', 'bagno'], { 'La cucina':'the kitchen', piccola:'small', 'un tavolo grande':'a big table', 'Il bagno':'the bathroom', 'uno solo':'only one', 'per tre':'for three' }),
-        D2B2H('Ci sono tre camere: la mia, quella di Sara, e questa: la stanza libera.', 'There are three bedrooms: mine, Sara’s, and this one: the free room.', ['camera-giulia', 'camera-sara', 'camera-libera'], { 'Ci sono':'there are', camere:'bedrooms', 'la mia':'mine', 'quella di Sara':'Sara’s', 'la stanza libera':'the free room' }),
+        D2B2H('Ci sono tre camere: la mia, quella di Sara, e questa: la stanza libera.', 'There are three bedrooms: mine, Sara’s, and this one: the spare room.', ['camera-giulia', 'camera-sara', 'camera-libera'], { 'Ci sono':'there are', camere:'bedrooms', 'la mia':'mine', 'quella di Sara':'Sara’s', 'la stanza libera':'the spare room' }),
         D2B2H("E sul tetto… l'altana! Da lì si vede tutta Venezia.", 'And on the roof… the altana! From there you can see the whole of Venice.', 'altana', { 'sul tetto':'on the roof', "l'altana":'the roof terrace', 'Da lì si vede':'from there you can see', 'tutta Venezia':'the whole of Venice' }),
         D2B2G("L'affitto è quattrocentocinquanta euro al mese.", 'The rent is four hundred and fifty euros a month.', { "L'affitto":'the rent', quattrocentocinquanta:'four hundred and fifty', 'al mese':'a month' }) ] },
       { check:{ prompt:'What’s special about the flat?', line:D2B2H("E sul tetto… l'altana! Da lì si vede tutta Venezia.", 'And on the roof… the altana! From there you can see the whole of Venice.', 'altana'),
@@ -30640,13 +30742,13 @@ const D2B2_SCRIPT = convoScript({
       { photo:'d2b-annuncio-nuovo', title:'Il nuovo annuncio', caption:'A new sheet: you dictate, Giulia writes.' },
       { board:{ things:[], reset:true } },
       { say:[D2B2G('Allora, cosa scrivo? Dimmi tu, io scrivo.', 'So what do I write? You tell me, I’ll write.', { 'cosa scrivo':'what do I write', 'Dimmi tu':'you tell me', 'io scrivo':'I’ll write' })] },
-      { sayit:{ en:'Free room in a flat in Campo Santa Margherita.', answer:'stanza libera in unappartamento in campo', also:['stanza libera in campo', 'stanza libera in unappartamento', 'camera libera in unappartamento in campo', 'camera libera in campo'],
+      { sayit:{ en:'Room available in a flat in Campo Santa Margherita.', answer:'stanza libera in unappartamento in campo', also:['stanza libera in campo', 'stanza libera in unappartamento', 'camera libera in unappartamento in campo', 'camera libera in campo'],
         pieces:'stanza camera libera libero in unappartamento unacasa campo',
-        wrong:[{ has:'libero', near:true, echo:D2B2G('Stanza libera… sì.', 'Free room… yes.'), fb:'<i>Stanza</i> is feminine: <b>libera</b>.' },
+        wrong:[{ has:'libero', near:true, echo:D2B2G('Stanza libera… sì.', 'Room available… yes.'), fb:'<i>Stanza</i> is feminine: <b>libera</b>.' },
                { has:'unacasa', reply:D2B2G('Una casa? È un appartamento, al terzo piano!', 'A house? It’s a flat, on the third floor!'), fb:'It’s a flat, not a house.' }],
-        fill:D2B2G('"Stanza libera, in Campo Santa Margherita." Così?', '"Free room, in Campo Santa Margherita." Like that?'),
-        reply:[D2B2G('Stanza libera… perfetto, lo scrivo.', 'Free room… perfect, I’ll write it.', { 'lo scrivo':'I’ll write it' })],
-        hint:'The ad’s first line: the free room, in a flat, in the campo.', strong:'<b>Stanza</b> + free (feminine) + <b>in un appartamento</b> + <b>in</b> + the campo.' } },
+        fill:D2B2G('"Stanza libera, in Campo Santa Margherita." Così?', '"Room available, in Campo Santa Margherita." Like that?'),
+        reply:[D2B2G('Stanza libera… perfetto, lo scrivo.', 'Room available… perfect, I’ll write it.', { 'lo scrivo':'I’ll write it' })],
+        hint:'The ad’s first line: a room available, in a flat, in the campo.', strong:'<b>Stanza</b> + available (feminine) + <b>in un appartamento</b> + <b>in</b> + the campo.' } },
       D2B2_RIGA(1, 'Stanza libera in un appartamento in Campo Santa Margherita.'),
       { sayit:{ en:'The flat is on the third floor.', answer:'lappartamento ee al terzo piano', also:['ee al terzo piano', 'al terzo piano'],
         pieces:'lappartamento lastanza ee al nel terzo secondo piano',
@@ -30732,7 +30834,7 @@ const D2B2_SCRIPT = convoScript({
                { has:'sultetto', reply:D2B2K('Sul tetto? La finestra?', 'On the roof? The window?'), fb:'The window looks onto the rio.' }],
         fill:D2B2K('La mia stanza? Con la finestra!', 'My room? With the window!'),
         reply:[D2B2K('La mia stanza… con la finestra sul rio. Bellissima!', 'My room… with the window on the canal. Beautiful!')],
-        hint:'Show him the free room: it is his (tu), and it has a window onto the rio.', strong:'<b>Questa è</b> + your (tu) + room. <b>Ha</b> + a window + on the canal.' } },
+        hint:'Show him the spare room: it is his (tu), and it has a window onto the rio.', strong:'<b>Questa è</b> + your (tu) + room. <b>Ha</b> + a window + on the canal.' } },
       { photo:'d2b-pianta-giulia', highlight:['scale', 'altana'] },
       { say:[D2B2K("E l'altana! Posso vedere?", 'And the altana! Can I see?', { 'Posso vedere?':'can I see?' })] },
       { sayit:{ en:'Of course: the stairs are here. The terrace is on the roof.', answer:'certo , lescale sono qui , laltana ee sultetto', parts:'commas', also:['certo , lescale sono qui', 'laltana ee sultetto', 'certo , laltana ee sultetto'],
@@ -30781,8 +30883,8 @@ const D2B2_STUDY = {
   intro:'<b>Entro venerdì.</b> Giulia, a student at Ca’ Foscari, will lose her flat unless she finds a flatmate by Friday: the landlord wants three tenants, and one has left. Her ad on the noticeboard in Campo Santa Margherita isn’t working. The words first.',
   sections:[
     { id:'casa', title:'1 · La casa', html:`<table class="ts-num">${[["l'appartamento", 'flat'], ['la stanza', 'room'], ['la camera (da letto)', 'bedroom'], ['il soggiorno', 'living room'], ['la cucina', 'kitchen'],
-        ['il bagno', 'bathroom'], ["l'ingresso", 'entrance hall'], ['le scale', 'stairs'], ['il piano', 'floor (a storey)'], ['il tetto', 'roof'], ['il giardino', 'garden'], ['la casa', 'home, house']].map(([a, b]) => D2B2_SAY(a, b)).join('')}</table>` },
-    { id:'annuncio', title:"2 · L'annuncio", html:`<table class="ts-num">${[["l'annuncio", 'ad, notice'], ['il coinquilino · la coinquilina', 'flatmate'], ["l'affitto", 'rent'], ['libero · libera', 'free, vacant'],
+        ['il bagno', 'bathroom'], ["l'ingresso", 'entrance hall'], ['le scale', 'stairs'], ['il piano', 'floor (of a building)'], ['il tetto', 'roof'], ['il giardino', 'garden'], ['la casa', 'home, house']].map(([a, b]) => D2B2_SAY(a, b)).join('')}</table>` },
+    { id:'annuncio', title:"2 · L'annuncio", html:`<table class="ts-num">${[["l'annuncio", 'ad, notice'], ['il coinquilino · la coinquilina', 'flatmate'], ["l'affitto", 'rent'], ['libero · libera', 'available, vacant'],
         ["l'altana", 'a Venetian roof terrace'], ['abitare', 'to live (somewhere)']].map(([a, b]) => D2B2_SAY(a, b)).join('')}</table>
       <p>In the dictionary: <i>il padrone di casa</i> (the landlord), <i>entro venerdì</i> (by Friday), <i>senza ascensore</i> (no lift), <i>al mese</i> (a month).</p>` },
     { id:'ce', title:"3 · C'è, ci sono · al terzo piano", html:`<p><b>c'è</b> + one thing, <b>ci sono</b> + more than one; not there: <b>non c'è</b>.</p>
@@ -30818,7 +30920,7 @@ const D2B2_STUDY = {
     { type:'order', q:'Build it: "There are three bedrooms and a kitchen."', tiles:['Ci sono', 'tre', 'camere', 'e', 'una cucina', "C'è", 'un bagno'], answer:'ci sono tre camere e una cucina', why:'Ci sono tre camere e una cucina.', nudge:'More than one: ci sono.' },
     { type:'order', q:'Build it: "There isn’t a garden."', tiles:['Non', "c'è", 'un giardino', 'ci sono', 'sul tetto'], answer:"non c'è un giardino", why:"Non c'è un giardino.", nudge:"Not there: non c'è." },
     { type:'order', q:'Build it (to a friend): "This is your room."', tiles:['Questa', 'è', 'la tua', 'stanza', 'la sua', 'casa'], answer:'questa è la tua stanza', why:'Questa è la tua stanza.', nudge:'tu: la tua.' },
-    { type:'order', q:'Build it: "Free room, a flatmate wanted!"', tiles:['Stanza', 'libera', 'cerco', 'coinquilino', 'libero', 'affitto'], answer:'stanza libera cerco coinquilino', why:'Stanza libera, cerco coinquilino!', nudge:'Stanza is feminine: libera.' },
+    { type:'order', q:'Build it: "Room available, flatmate wanted!"', tiles:['Stanza', 'libera', 'cerco', 'coinquilino', 'libero', 'affitto'], answer:'stanza libera cerco coinquilino', why:'Stanza libera, cerco coinquilino!', nudge:'Stanza is feminine: libera.' },
   ],
 };
 
@@ -30851,10 +30953,11 @@ function d2b2Bacheca(){
   const n = NPC['d2b-giulia']; if (!n || sceneOf(n) !== S.scene) return false;
   openConvo(n); return true;
 }
-/* Scene 1 done: the campo's history card, then her door (she waits there) */
+/* Scene 1 done: her door (she waits there). The campo's history card is not pushed at you here (the playtest of 28 Nov: it came "for no reason"):
+   it is the Scuola dei Varotari's look (E · Guarda, in the middle of the campo: world/dplaces.js 'sanpolo:varotari' → D2B_CARDS.margherita) */
 function d2b2ToDoor(){
   const R = d2b2Rec(); if (R.step === 'bacheca'){ R.step = 'porta'; save(); }
-  R.cardDue = true; save();
+  R.doorDue = true; save();
 }
 function d2b2Pick(id){ treeChoose(D2B2_ID, id); save(); }
 function d2b2Fatto(){ const R = d2b2Rec(); R.step = 'fatto'; R.ad = 'new'; R.lukas = false; R.phone = false; save(); treeDone(D2B2_ID); }
@@ -30924,7 +31027,7 @@ treeNode(D2B2_ID).hooks = {
   },
   onClose(closedId){
     const R = d2bPeek('b2'); if (!R) return undefined;
-    if (closedId === 'd2b-giulia' && R.cardDue){ R.cardDue = false; save(); setTimeout(() => { d2bCard('margherita', { onClose:() => toast("<b>L'annuncio</b> · Giulia's door is on the fondamenta, just south of the campo: a pin on the map (<kbd>M</kbd>).") }); d2bSeenCard('margherita'); }, 350); return true; }
+    if (closedId === 'd2b-giulia' && (R.doorDue || R.cardDue)){ R.doorDue = false; R.cardDue = false; save(); setTimeout(() => toast("<b>L'annuncio</b> · Giulia's door is on the fondamenta, just south of the campo: a pin on the map (<kbd>M</kbd>)."), 350); return true; }
     if ((closedId === 'd2b-giulia' || closedId === 'd2b-lukas') && R.step === 'fatto' && !R.shown){ setTimeout(d2b2Complete, 300); return true; }
     return undefined;
   },
@@ -31421,8 +31524,7 @@ const D2B4A_TICK = (...ids) => ({ board:{ add:ids.map(id => [{ id:'ok-' + id, ki
 /* ---------- the words ---------- */
 const D2B4A_WORDS = [
   { it:'la porta', g:'f', en:'door', also:['porta', 'porte'], note:'La porta del bagno non si chiude. (Unit 1)' },
-  { it:'il muro', g:'m', en:'wall (outside, or thick)', also:['muro', 'muri', 'dal muro'], note:'La macchia viene dal muro.' },
-  { it:'la parete', g:'f', en:'wall (of a room, inside)', also:['parete', 'pareti'], note:'La parete è bagnata.' },
+  { it:'il muro', g:'m', en:'wall', also:['muro', 'muri', 'dal muro'], note:'La macchia viene dal muro · il muro è bagnato.' },
   { it:'lo specchio', g:'m', en:'mirror', also:['specchio', 'specchi'], note:'Lo specchio dell’ingresso: lo before sp-.' },
   { it:'il divano', g:'m', en:'sofa', also:['divano', 'divani'], note:'Guardi dietro il divano.' },
   { it:'la tenda', g:'f', en:'curtain', also:['tenda', 'tende'], note:'Due tende, davanti alle finestre.' },
@@ -31432,32 +31534,33 @@ const D2B4A_WORDS = [
   { it:'il tavolo', g:'m', en:'table', also:['tavolo', 'tavoli'], note:'Soggiorno: divano, tavolo, quattro sedie.' },
   { it:'la sedia', g:'f', en:'chair', also:['sedia', 'sedie'], note:'Ci sono quattro sedie.' },
   { it:"l'entrata · l'uscita", g:'f', en:'way in · way out', say:"l'entrata, l'uscita", also:['entrata', 'uscita'], note:'On signs: ENTRATA · USCITA.', rule3:false },
-  { it:"l'umidità", g:'f', en:'damp', also:['umidità', 'umidita'], note:'Con l’umidità, la porta è diventata più grande.' },
+  { it:'la crepa', g:'f', en:'crack (in a mirror, a wall)', also:['crepa', 'crepe'], note:'La crepa è nell’angolo.' },
+  { it:"l'umidità", g:'f', en:'damp', also:['umidità', 'umidita'], note:'La porta non si chiude per l’umidità.' },
   { it:'rotto / rotta', en:'broken', also:['rotto', 'rotta', 'rotti', 'rotte'], note:'Lo specchio era già rotto · la porta non è rotta.' },
-  { it:'bagnato / bagnata', en:'wet', also:['bagnato', 'bagnata', 'bagnati', 'bagnate'], note:'La parete è bagnata.' },
+  { it:'bagnato / bagnata', en:'wet', also:['bagnato', 'bagnata', 'bagnati', 'bagnate'], note:'Il muro è bagnato.' },
   { it:"l'inventario", g:'m', en:'inventory (the list of what is in the flat)', also:['inventario'], note:'L’inventario: tutto, stanza per stanza.' },
 ];
 const D2B4A_EXTRA = [
-  { it:'si chiude · non si chiude', en:'closes · won’t close' }, { it:'crepato', en:'cracked' }, { it:'la crepa', en:'the crack' }, { it:'è colpa di…', en:'it’s … ’s fault' },
+  { it:'si chiude · non si chiude', en:'closes · won’t close' }, { it:'crepato', en:'cracked' }, { it:'è colpa di…', en:'it’s … ’s fault' },
   { it:'colpa nostra · colpa vostra', en:'our fault · your fault (you all)' }, { it:'la tavola', en:'the table (laid for a meal)' }, { it:'il proprietario · il padrone di casa', en:'the owner · the landlord' },
   { it:'In bocca al lupo! · Crepi!', en:'good luck! · (the answer: thanks!)' }, { it:'Buona fortuna', en:'good luck' }, { it:'non preoccuparti · non ti preoccupare', en:'don’t worry (tu)' },
-  { it:'per la casa · per l’appartamento', en:'about the flat' }, { it:'Buongiorno · Ciao', en:'good morning (polite) · hi (a friend)' }, { it:"un amico · un'amica", en:'a friend (a man · a woman)' },
+  { it:'per la casa · per l’appartamento', en:'about the apartment' }, { it:'Buongiorno · Ciao', en:'good morning (polite) · hi (a friend)' }, { it:"un amico · un'amica", en:'a friend (a man · a woman)' },
   { it:'di Giulia', en:'Giulia’s' }, { it:"è all'esame · è a un esame · a casa", en:'is at the exam · is at an exam · at home' }, { it:'ha perso la voce', en:'has lost her voice' },
   { it:'era · è', en:'was · is' }, { it:'già · ancora', en:'already · still' }, { it:'due anni fa · ieri', en:'two years ago · yesterday' }, { it:"c'è una foto", en:'there’s a photo' },
   { it:'Guardi! · Guarda!', en:'look! (Lei · tu)' }, { it:"nell'angolo · in fondo", en:'in the corner · at the back' }, { it:'con', en:'with' },
-  { it:'è diventata · più grande · più piccola', en:'has got (become) · bigger · smaller' }, { it:"dopo l'acqua alta", en:'after the high water' }, { it:'tutte · le porte · qui', en:'all · the doors · here' },
-  { it:'sono cambiate · hanno cambiato · è cambiata', en:'have changed' }, { it:'nessuno · fuma · in casa', en:'nobody · smokes · in the house' }, { it:'la macchia · viene dal…', en:'the stain · comes from the…' },
-  { it:'dalla parete · dalla finestra · dalla tenda', en:'from the wall · the window · the curtain' }, { it:'dietro · davanti (a)', en:'behind · in front (of)' },
+  { it:'è diventata · più grande', en:'has become · bigger' }, { it:"per l'umidità", en:'because of the damp' }, { it:"dopo l'acqua alta", en:'after the high water' }, { it:'tutte · le porte · qui', en:'all · the doors · here' },
+  { it:'sono così · è così', en:'they’re like that · it’s like that' }, { it:'si chiudono', en:'(they) close' }, { it:'nessuno · fuma · in casa', en:'nobody · smokes · in the house' }, { it:'la macchia · viene dal…', en:'the stain · comes from the…' },
+  { it:'dalla finestra · dalla tenda', en:'from the window · the curtain' }, { it:'dietro · davanti (a)', en:'behind · in front (of)' },
   { it:'allora · non è', en:'so · it isn’t' }, { it:'Suo · tuo · mio', en:'yours (Lei) · yours (tu) · mine' }, { it:'sì · quattro · due · ci sono', en:'yes · four · two · there are' },
   { it:'alle finestre', en:'the windows (davanti alle: in front of the)' }, { it:'va bene', en:'is fine, all right' }, { it:'il nuovo · la nuova · coinquilino', en:'the new · flatmate' },
   { it:'arriva · alle nove e mezza', en:'arrives · at half past nine' }, { it:'Signor Zennaro · Le presento · questo è', en:'Mr Zennaro · may I introduce (Lei) · this is' },
-  { it:'Tutto bene · Va tutto bene', en:'everything’s fine' }, { it:'ha firmato', en:'has signed' }, { it:'rimane · va via', en:'stays · goes away' }, { it:'lui · sistema · pulisce', en:'he · fixes · cleans' },
+  { it:'Tutto bene · Va tutto bene', en:'everything’s fine' }, { it:'ha firmato', en:'has signed' }, { it:'resta · va via', en:'stays (restare) · goes away' }, { it:'lui · sistema · pulisce', en:'he · fixes · cleans' },
   { it:'Lukas', en:'the new flatmate, from Vienna' },
 ];
 const D2B4A_HOWTO = { title:"L'ispezione: era già rotto, è colpa di…", html:`
   <p><b>How it was before: era già + adjective.</b> <i>Lo specchio <b>era già</b> rotto</i> (it was already broken). Now: <i>è</i>; before: <i>era</i>.</p>
   <p><b>It broke: si è rotto</b> (a reflexive past, Lesson 5). <i>La porta <b>non si chiude</b></i>: it won't close.</p>
-  <p><b>Muro or parete?</b> <i>il muro</i>: a wall, outside or thick (the house's); <i>la parete</i>: the wall of a room, inside. Both are right for Giulia's damp wall.</p>
+  <p><b>The door won't close: non si chiude</b> (Lesson 5's reflexive). Why? <i>Per l'umidità</i>: because of the damp. All the doors here: <i>sono così</i> (they're like that).</p>
   <p><b>Lei with the landlord:</b> <i>Buongiorno · Guardi! · il muro è <b>Suo</b></i> (yours). With Giulia: <i>tu</i> (<i>non preoccuparti</i>).</p>
   <p><b>Where things are:</b> <i>dietro il divano · davanti alle finestre · nell’angolo · in fondo</i>.</p>
   <div class="callout culture hb-boxed"><p><b>In bocca al lupo! — Crepi!</b> Italians wish luck before an exam "into the wolf's mouth"; the answer is <i>crepi</i> (may it die), never
@@ -31481,24 +31584,23 @@ const D2B4A_SCRIPT = convoScript({
     rotto:{ label:'rotto', en:'broken (masculine)' }, rotta:{ label:'rotta', en:'broken (feminine)' }, dueannifa:{ label:'due anni fa', en:'two years ago' }, ieri:{ label:'ieri', en:'yesterday' },
     'sì':{ label:'Sì', en:'yes', cl:true, ex:true }, ce:{ label:"c'è", en:'there is' }, unafoto:{ label:'una foto', en:'a photo' }, guardi:{ label:'Guardi', en:'look (Lei)', cl:true, ex:true },
     guarda:{ label:'Guarda', en:'look (tu)', cl:true, ex:true }, lacrepa:{ label:'la crepa', en:'the crack' }, nellangolo:{ label:"nell'angolo", en:'in the corner' }, infondo:{ label:'in fondo', en:'at the back' },
-    con:{ label:'con', en:'with' }, lumidita:{ label:"l'umidità", en:'the damp' }, diventata:{ label:'diventata', en:'become (feminine)' }, diventato:{ label:'diventato', en:'become (masculine)' },
-    piugrande:{ label:'più grande', en:'bigger' }, piupiccola:{ label:'più piccola', en:'smaller' },
+    con:{ label:'con', en:'with' }, lumidita:{ label:"l'umidità", en:'the damp' }, diventata:{ label:'diventata', en:'become (feminine)' },
+    piugrande:{ label:'più grande', en:'bigger' },
     dopo:{ label:'Dopo', en:'after', cl:true }, lacquaalta:{ label:"l'acqua alta", en:'the high water' }, tutte:{ label:'tutte', en:'all (feminine)' }, leporte:{ label:'le porte', en:'the doors' },
-    qui:{ label:'qui', en:'here' }, cambiate:{ label:'cambiate', en:'changed (feminine plural)' }, hannocambiato:{ label:'hanno cambiato', en:'have changed (something)' }, cambiata:{ label:'cambiata', en:'changed (feminine)' },
+    qui:{ label:'qui', en:'here' }, cosi:{ label:'così', en:'like that' }, sichiude:{ label:'si chiude', en:'closes (it)' }, sichiudono:{ label:'si chiudono', en:'close (they)' },
     nessuno:{ label:'Nessuno', en:'nobody', cl:true }, fuma:{ label:'fuma', en:'smokes' }, incasa:{ label:'in casa', en:'in the house' }, lamacchia:{ label:'la macchia', en:'the stain' },
-    viene:{ label:'viene', en:'comes' }, dalmuro:{ label:'dal muro', en:'from the wall' }, dallaparete:{ label:'dalla parete', en:'from the wall (of the room)' },
-    dallafinestra:{ label:'dalla finestra', en:'from the window' }, dallatenda:{ label:'dalla tenda', en:'from the curtain' },
+    viene:{ label:'viene', en:'comes' }, dalmuro:{ label:'dal muro', en:'from the wall' }, dallafinestra:{ label:'dalla finestra', en:'from the window' }, dallatenda:{ label:'dalla tenda', en:'from the curtain' },
     dietro:{ label:'dietro', en:'behind' }, davanti:{ label:'davanti', en:'in front' }, ildivano:{ label:'il divano', en:'the sofa' }, latenda:{ label:'la tenda', en:'the curtain' },
-    laparete:{ label:'la parete', en:'the wall (of the room)' }, ilmuro:{ label:'il muro', en:'the wall' }, bagnata:{ label:'bagnata', en:'wet (feminine)' }, bagnato:{ label:'bagnato', en:'wet (masculine)' },
+    ilmuro:{ label:'il muro', en:'the wall' }, bagnata:{ label:'bagnata', en:'wet (feminine)' }, bagnato:{ label:'bagnato', en:'wet (masculine)' },
     allora:{ label:'Allora', en:'so, then', cl:true }, nonee:{ label:'non è', en:'it isn’t' }, colpa:{ label:'colpa', en:'fault' }, nostra:{ label:'nostra', en:'our' }, vostra:{ label:'vostra', en:'your (you all)' },
-    suo:{ label:'Suo', en:'yours (Lei; + a masculine thing)', keep:true }, sua:{ label:'Sua', en:'yours (Lei; + a feminine thing)', keep:true }, tuo:{ label:'tuo', en:'yours (tu)' }, mio:{ label:'mio', en:'mine' },
+    suo:{ label:'Suo', en:'yours (Lei; + a masculine thing)', keep:true }, tuo:{ label:'tuo', en:'yours (tu)' }, mio:{ label:'mio', en:'mine' },
     cisono:{ label:'ci sono', en:'there are' }, quattro:{ label:'quattro', en:'four' }, sedie:{ label:'sedie', en:'chairs' }, due:{ label:'due', en:'two' }, tende:{ label:'tende', en:'curtains' },
     alle:{ label:'alle', en:'the (davanti alle: in front of the)' }, finestre:{ label:'finestre', en:'windows' },
     illetto:{ label:'Il letto', en:'the bed', cl:true }, vabene:{ label:'va bene', en:'is fine' }, e:{ label:'e', en:'and' }, ilnuovo:{ label:'il nuovo', en:'the new (masculine)' }, lanuova:{ label:'la nuova', en:'the new (feminine)' },
     coinquilino:{ label:'coinquilino', en:'flatmate' }, arriva:{ label:'arriva', en:'arrives' }, allenove:{ label:'alle nove', en:'at nine' }, emezza:{ label:'e mezza', en:'thirty (half past)' },
     signorzennaro:{ label:'Signor Zennaro', en:'Mr Zennaro', keep:true, cl:true }, lepresento:{ label:'Le presento', en:'may I introduce (Lei)', cl:true }, questoee:{ label:'questo è', en:'this is' }, lukas:{ label:'Lukas', en:'Lukas', keep:true },
     tuttobene:{ label:'Tutto bene', en:'everything’s fine', cl:true, ex:true }, vatuttobene:{ label:'Va tutto bene', en:'everything’s fine', cl:true }, ilsignorzennaro:{ label:'il signor Zennaro', en:'Mr Zennaro' },
-    hafirmato:{ label:'ha firmato', en:'has signed' }, rimane:{ label:'rimane', en:'stays' }, vavia:{ label:'va via', en:'goes away' }, lui:{ label:'lui', en:'he' }, sistema:{ label:'sistema', en:'fixes' },
+    hafirmato:{ label:'ha firmato', en:'has signed' }, resta:{ label:'resta', en:'stays' }, vavia:{ label:'va via', en:'goes away' }, lui:{ label:'lui', en:'he' }, sistema:{ label:'sistema', en:'fixes' },
     pulisce:{ label:'pulisce', en:'cleans' }, laporta:{ label:'la porta', en:'the door' },
   },
   convos:{
@@ -31509,18 +31611,21 @@ const D2B4A_SCRIPT = convoScript({
         D2B4AG('{Me}… il signor Zennaro sta salendo! Ascolta: tre cose.', 'Mr Zennaro is coming up the stairs! Listen: three things.', { 'sta salendo':'is coming up', ascolta:'listen (tu)', 'tre cose':'three things' })] },
       { photo:'d2b-pianta-giulia', title:'La casa di Giulia', caption:'The plan again: the three things, room by room.' },
       { wait:true, say:[
-        D2B4AH("Uno: la porta del bagno non si chiude. Dopo l'acqua alta, con l'umidità, è diventata più grande. Non è rotta!", 'One: the bathroom door won’t close. After the high water, with the damp, it’s got bigger. It isn’t broken!', 'bagno',
-          { 'la porta del bagno':'the bathroom door', 'non si chiude':'won’t close', "Dopo l'acqua alta":'after the high water', "con l'umidità":'with the damp', 'è diventata più grande':'it’s got bigger', 'Non è rotta':'it isn’t broken' }),
-        D2B4AH("Due: lo specchio dell'ingresso. Era già rotto quando siamo arrivate, due anni fa. C'è una foto!", 'Two: the mirror in the hall. It was already broken when we arrived, two years ago. There’s a photo!', 'specchio',
-          { "lo specchio dell'ingresso":'the mirror in the hall', 'Era già rotto':'it was already broken', 'quando siamo arrivate':'when we arrived', 'due anni fa':'two years ago', "C'è una foto":'there’s a photo' }) ] },
+        D2B4AH("Uno: la porta del bagno non si chiude. Dopo l'acqua alta, con l'umidità, è diventata più grande. Non è rotta!", 'One: the bathroom door won’t close. After the high water, the damp has made it swell. It isn’t broken!', 'bagno',
+          { 'la porta del bagno':'the bathroom door', 'non si chiude':'won’t close', "Dopo l'acqua alta":'after the high water', "con l'umidità":'with the damp', 'è diventata più grande':'it has become bigger (it has swollen)', 'Non è rotta':'it isn’t broken' }),
+        ] },
+      /* (the playtest of 28 Nov: each picture with its own line, not the line after: the photo of 2024 on "Due: lo specchio…", the plan's sofa on "Tre…") */
       { photo:'d2b-ingresso-2024', title:'Settembre 2024', caption:'Giulia and Sara on moving-in day, with their boxes.', highlight:'crepa', hold:true },
       { wait:true, say:[
-        D2B4AH('Tre: la macchia sul divano. Ieri sera Sara ha guardato dietro il divano: la parete è bagnata! La macchia viene dal muro, non da Matteo.', 'Three: the stain on the sofa. Last night Sara looked behind the sofa: the wall’s wet! The stain comes from the wall, not from Matteo.', 'divano',
-          { 'la macchia sul divano':'the stain on the sofa', 'Ieri sera':'last night', 'ha guardato dietro il divano':'looked behind the sofa', 'la parete è bagnata':'the wall is wet', 'viene dal muro':'comes from the wall' }) ] },
-      { photo:'d2b-pianta-giulia', highlight:'divano' },
+        D2B4AH("Due: lo specchio dell'ingresso. Era già rotto quando siamo arrivate, due anni fa. C'è una foto!", 'Two: the mirror in the hall. It was already broken when we arrived, two years ago. There’s a photo!', 'crepa',
+          { "lo specchio dell'ingresso":'the mirror in the hall', 'Era già rotto':'it was already broken', 'quando siamo arrivate':'when we arrived', 'due anni fa':'two years ago', "C'è una foto":'there’s a photo' }) ] },
+      { photo:'d2b-pianta-giulia', title:'La casa di Giulia', caption:'The plan again: the living room, the sofa.' },
+      { wait:true, say:[
+        D2B4AH('Tre: la macchia sul divano. Ieri sera Sara ha guardato dietro il divano: il muro è bagnato! La macchia viene dal muro, non da Matteo.', 'Three: the stain on the sofa. Last night Sara looked behind the sofa: the wall’s wet! The stain comes from the wall, not from Matteo.', 'divano',
+          { 'la macchia sul divano':'the stain on the sofa', 'Ieri sera':'last night', 'ha guardato dietro il divano':'looked behind the sofa', 'il muro è bagnato':'the wall is wet', 'viene dal muro':'comes from the wall' }) ] },
       { skip:() => d2b4aAltra(), say:[D2B4AG('E Lukas arriva alle nove e mezza. Ciao! In bocca al lupo a me!', 'And Lukas arrives at half past nine. Bye! Wish me luck!', { arriva:'arrives', 'alle nove e mezza':'at half past nine', 'In bocca al lupo a me':'wish me luck' })] },
       { skip:() => !d2b4aAltra(), say:[D2B4AG('E Lukas arriva alle nove e mezza. Parli tu, eh? Io… niente voce.', 'And Lukas arrives at half past nine. You do the talking, eh? Me… no voice.', { 'Parli tu':'you do the talking', 'niente voce':'no voice' })] },
-      { check:{ prompt:'Why won’t the bathroom door close?', listen:true, line:D2B4AH("Dopo l'acqua alta, con l'umidità, è diventata più grande. Non è rotta!", 'After the high water, with the damp, it’s got bigger. It isn’t broken!', 'bagno'),
+      { check:{ prompt:'Why won’t the bathroom door close?', listen:true, line:D2B4AH("Dopo l'acqua alta, con l'umidità, è diventata più grande. Non è rotta!", 'After the high water, the damp has made it swell. It isn’t broken!', 'bagno'),
         options:['The damp after the high water made it bigger; it isn’t broken.', 'Matteo broke it.', 'It’s always been like that.'], a:0, why:'<i>Con l’umidità è diventata più grande. Non è rotta!</i>', nudge:'Listen again: what happened after the high water?' } },
       { check:{ prompt:'What about the mirror and the sofa?', listen:true, line:D2B4AH('Lo specchio era già rotto due anni fa… La macchia viene dal muro, non da Matteo.', 'The mirror was already broken two years ago… The stain comes from the wall, not from Matteo.', 'specchio'),
         options:['The mirror was already cracked two years ago (photo); the stain comes from the wet wall.', 'Both are Matteo’s fault.', 'They’re new.'], a:0, why:'<i>Era già rotto due anni fa… viene dal muro.</i>', nudge:'Listen again: when was the mirror broken? Where does the stain come from?' } },
@@ -31573,45 +31678,44 @@ const D2B4A_SCRIPT = convoScript({
         reply:[D2B4AZ('Una foto? Vediamo…', 'A photo? Let’s see…')],
         hint:'Say yes, there is a photo; ask him to look (Lei), and say where the crack is.', strong:'<b>Sì</b>, <b>c’è</b> + a photo. Look (Lei): <b>la crepa è</b> + in the corner.' } },
       { photo:'d2b-ingresso-2024', title:'Settembre 2024', highlight:'crepa', hold:true },
-      { say:[{ sys:'🔍 Zennaro squints at the photo.' }, D2B4AZ('Mm. È vero. La data è del 2024. Va bene: lo specchio non è colpa vostra.', 'Hm. It’s true. The date’s 2024. All right: the mirror isn’t your fault.', { 'La data':'the date', 'non è colpa vostra':'isn’t your fault' })] },
+      { say:[{ sys:'🔍 Zennaro squints at the photo.' }, D2B4AZ('Mm. È vero: la crepa c’era già. La data è del 2024. Va bene: lo specchio non è colpa vostra.', 'Hm. It’s true: the crack was already there. The date’s 2024. All right: the mirror isn’t your fault.', { 'la crepa c’era già':'the crack was already there', 'La data':'the date', 'non è colpa vostra':'isn’t your fault' })] },
       { photo:'d2b-inventario', title:"L'inventario" },
       D2B4A_TICK('specchio', 'mobile'),
       /* the bathroom: the door */
       { say:[D2B4AZ("E questa porta? Non si chiude! L'avete rotta?", 'And this door? It won’t close! Did you break it?', { 'Non si chiude':'it won’t close', "L'avete rotta?":'did you break it?' })] },
-      { sayit:{ en:'It isn’t broken: with the damp, it has got bigger.', answer:'nonee rotta , con lumidita ee diventata piugrande', also:['nonee rotta , ee lumidita', 'con lumidita ee diventata piugrande'], more:D2B4AZ('E allora?', 'So?'),
-        pieces:'nonee ee rotta rotto con lumidita diventata diventato piugrande piupiccola',
-        wrong:[{ has:'diventato', near:true, echo:D2B4AZ('È diventata più grande, la porta…', 'It’s got bigger, the door…'), fb:'<i>La porta</i> is feminine: <b>diventata</b>.' },
-               { has:'rotto', near:true, fb:'<i>La porta</i> is feminine: <b>rotta</b>.' }, { has:'piupiccola', reply:D2B4AZ('Più piccola? Allora si chiude!', 'Smaller? Then it would close!'), fb:'With the damp the wood swells.' }],
+      { sayit:{ en:'It isn’t broken: it doesn’t close because of the damp.', answer:'nonee rotta , non sichiude per lumidita', also:['nonee rotta , ee lumidita', 'non sichiude per lumidita', 'nonee rotta , con lumidita ee diventata piugrande', 'con lumidita ee diventata piugrande'], more:D2B4AZ('E allora?', 'So?'),
+        pieces:'nonee ee rotta rotto non sichiude sichiudono per con lumidita lacquaalta',
+        wrong:[{ has:'sichiudono', near:true, echo:D2B4AZ('Non si chiude, la porta…', 'It won’t close, the door…'), fb:'One door: <b>si chiude</b> (<i>si chiudono</i>: more than one).' },
+               { has:'rotto', near:true, fb:'<i>La porta</i> is feminine: <b>rotta</b>.' }],
         fill:D2B4AZ("Non è rotta? L'umidità?", 'It isn’t broken? The damp?'),
         reply:[D2B4AZ("L'umidità? Mm.", 'The damp? Hm.')],
-        hint:'Tell him it isn’t broken, and what the damp has done to it.', strong:'<b>Non è</b> + broken (feminine): <b>con l’umidità è</b> + become + bigger.' } },
-      { sayit:{ en:'After the high water, all the doors here have changed.', answer:'dopo lacquaalta , tutte leporte qui sono cambiate', also:['dopo lacquaalta leporte sono cambiate', 'ee cambiata dopo lacquaalta', 'dopo lacquaalta , leporte qui sono cambiate'],
-        pieces:'dopo lacquaalta tutte leporte qui sono cambiate hannocambiato cambiata ee',
-        wrong:[{ has:'hannocambiato', near:true, echo:D2B4AZ('Sono cambiate, sì.', 'They’ve changed, yes.'), fb:'The doors changed by themselves: <b>sono cambiate</b> (<i>essere</i>).' }],
+        hint:'Tell him it isn’t broken, and why it won’t close (Giulia told you).', strong:'<b>Non è</b> + broken (feminine): <b>non si chiude</b> + because of + the damp.' } },
+      { sayit:{ en:'After the high water, all the doors here are like that.', answer:'dopo lacquaalta , tutte leporte qui sono cosi', also:['dopo lacquaalta leporte qui sono cosi', 'tutte leporte qui sono cosi', 'dopo lacquaalta , tutte leporte sono cosi', 'tutte leporte qui sono cosi , dopo lacquaalta'],
+        pieces:'dopo lacquaalta tutte leporte qui sono ee cosi',
+        wrong:[{ test:K => K.includes('ee') && !K.includes('sono'), near:true, echo:D2B4AZ('Sono così, sì: tutte le porte.', 'They’re like that, yes: all the doors.'), fb:'<i>Le porte</i> is plural: <b>sono</b> così.' }],
         fill:D2B4AZ("Dopo l'acqua alta… Sì, sì.", 'After the high water… Yes, yes.'),
         reply:[D2B4AZ('Eh, Venezia. Anche a casa mia. Va bene: la porta la sistemo io.', 'Ah, Venice. At my house too. All right: I’ll fix the door.', { 'Anche a casa mia':'at my house too', 'la sistemo io':'I’ll fix it' })],
-        hint:'Tell him what has happened to all the doors here since the high water.', strong:'<b>Dopo l’acqua alta</b>, all + the doors + here + <b>sono</b> + changed.' } },
+        hint:'Tell him it isn’t only this door: since the high water, what are all the doors here like?', strong:'<b>Dopo l’acqua alta</b>, all + the doors + here + <b>sono</b> + like that.' } },
       D2B4A_TICK('porta'),
       /* the living room: the sofa (the turn) */
       { say:[{ sys:'👃 He sniffs.' }, D2B4AZ('E questo divano! Una macchia così! Chi fuma qui dentro?', 'And this sofa! A stain like that! Who smokes in here?', { 'Una macchia così':'a stain like that', 'Chi fuma qui dentro?':'who smokes in here?' })] },
       { sayit:{ en:'Nobody smokes in the house. The stain comes from the wall.', answer:'nessuno fuma incasa , lamacchia viene dalmuro', also:['lamacchia viene dalmuro'], more:D2B4AZ('E…?', 'And…?'),
-        pieces:'nessuno fuma incasa lamacchia viene dalmuro dallaparete dallafinestra dallatenda',
-        wrong:[{ has:'dallaparete', ok:true, echo:D2B4AZ('Dalla parete? Vediamo…', 'From the wall? Let’s see…') },
-               { has:'dallafinestra|dallatenda', reply:D2B4AZ('Dalla tenda? Dalla finestra? Mah…', 'From the curtain? From the window? Hm…'), fb:'Giulia said: the stain comes from the wet wall.' }],
+        pieces:'nessuno fuma incasa lamacchia viene dalmuro dallafinestra dallatenda',
+        wrong:[{ has:'dallafinestra|dallatenda', reply:D2B4AZ('Dalla tenda? Dalla finestra? Mah…', 'From the curtain? From the window? Hm…'), fb:'Giulia said: the stain comes from the wet wall.' }],
         fill:D2B4AZ('Dal muro, dice?', 'From the wall, you say?'),
         reply:[D2B4AZ('Dal muro?', 'From the wall?')],
         hint:'Tell him nobody smokes indoors; and where the stain really comes from.', strong:'<b>Nessuno fuma in casa</b>. <b>La macchia viene</b> + from the wall.' } },
-      { sayit:{ en:'Look behind the sofa: the wall is wet.', answer:'guardi dietro ildivano , laparete ee bagnata', also:['guardi dietro ildivano', 'dietro ildivano ilmuro ee bagnato', 'guardi dietro ildivano , ilmuro ee bagnato'],
-        pieces:'guardi guarda dietro davanti ildivano latenda laparete ilmuro ee bagnata bagnato',
-        wrong:[{ test:K => K.includes('ilmuro') && K.includes('bagnata'), near:true, echo:D2B4AZ('Bagnato…', 'Wet…'), fb:'<i>Il muro</i> is masculine: <b>bagnato</b> (<i>la parete</i>: bagnata).' },
+      { sayit:{ en:'Look behind the sofa: the wall is wet.', answer:'guardi dietro ildivano , ilmuro ee bagnato', also:['guardi dietro ildivano', 'dietro ildivano ilmuro ee bagnato'],
+        pieces:'guardi guarda dietro davanti ildivano latenda ilmuro ee bagnata bagnato',
+        wrong:[{ test:K => K.includes('ilmuro') && K.includes('bagnata'), near:true, echo:D2B4AZ('Bagnato…', 'Wet…'), fb:'<i>Il muro</i> is masculine: <b>bagnato</b>.' },
                { has:'guarda', near:true, fb:'The landlord is <i>Lei</i>: <b>guardi</b>.' }, { has:'davanti', reply:D2B4AZ('Davanti? Vedo solo il divano.', 'In front? I only see the sofa.'), fb:'Behind it.' }],
         fill:D2B4AZ('Dietro il divano?', 'Behind the sofa?'),
         reply:[D2B4AZ('Dietro il divano?', 'Behind the sofa?')],
-        hint:'Ask him (Lei) to look behind the sofa, and say what the wall is like there.', strong:'Look (Lei) + <b>dietro il divano</b>: <b>la parete è</b> + wet.' } },
+        hint:'Ask him (Lei) to look behind the sofa, and say what the wall is like there.', strong:'Look (Lei) + <b>dietro il divano</b>: <b>il muro è</b> + wet.' } },
       { press:{ prompt:'Pull the sofa out from the wall.', buttons:[{ id:'divano', label:'🛋️ Pull the sofa out from the wall', say:[{ sys:'💧 A dark patch of damp, the paint bubbling, right where the stain is. A drip from the window frame above.' }] }] } },
-      { say:[D2B4AZ("Ah. Oh. La finestra… l'acqua entra dalla finestra, e scende sulla parete.", 'Ah. Oh. The window… the water’s coming in at the window, and running down the wall.', { "l'acqua entra":'the water comes in', 'dalla finestra':'at the window', 'scende sulla parete':'runs down the wall' })] },
-      { sayit:{ en:'So it isn’t our fault: the wall is yours.', answer:'allora nonee colpa nostra , ilmuro ee suo', also:['nonee colpa nostra , ilmuro ee suo', 'ilmuro ee suo', 'allora nonee colpa nostra , laparete ee sua'],
-        pieces:'allora nonee colpa nostra vostra ilmuro laparete ee suo sua tuo mio',
+      { say:[D2B4AZ("Ah. Oh. La finestra… l'acqua entra dalla finestra, e scende sul muro.", 'Ah. Oh. The window… the water’s coming in at the window, and running down the wall.', { "l'acqua entra":'the water comes in', 'dalla finestra':'at the window', 'scende sul muro':'runs down the wall' })] },
+      { sayit:{ en:'So it isn’t our fault: the wall is yours.', answer:'allora nonee colpa nostra , ilmuro ee suo', also:['nonee colpa nostra , ilmuro ee suo', 'ilmuro ee suo'],
+        pieces:'allora nonee colpa nostra vostra ilmuro ee suo tuo mio',
         wrong:[{ has:'tuo', near:true, echo:D2B4AZ('È mio, il muro. Eh, sì.', 'It’s mine, the wall. Oh, yes.'), fb:'To the landlord (Lei): <b>Suo</b> (<i>tuo</i> is for a friend).' },
                { has:'vostra', reply:D2B4AZ('Colpa vostra? Ah, lo dice Lei!', 'Your fault? You said it!'), fb:'Your own fault is <b>nostra</b> (ours).' }, { has:'mio', reply:D2B4AZ('Suo? Il muro? No, no…', 'Yours? The wall? No, no…'), fb:'Whose wall is it? The owner’s.' }],
         fill:D2B4AZ('Non è colpa vostra. Il muro è mio.', 'It isn’t your fault. The wall is mine.'),
@@ -31631,7 +31735,7 @@ const D2B4A_SCRIPT = convoScript({
         fill:D2B4AZ('Due tende. Bene.', 'Two curtains. Good.'), reply:[D2B4AZ('Due tende, davanti alle finestre. Bene.', 'Two curtains, in front of the windows. Good.')],
         hint:'Yes: how many curtains, and where they hang.', strong:'<b>Sì</b>: two + curtains, + in front of + the windows.' } },
       D2B4A_TICK('tende'),
-      { say:[D2B4AZ('E il letto della stanza libera?', 'And the bed in the free room?', { 'della stanza libera':'in the free room' })] },
+      { say:[D2B4AZ('E il letto della stanza libera?', 'And the bed in the spare room?', { 'della stanza libera':'in the spare room' })] },
       { sayit:{ en:'The bed is fine. And the new flatmate arrives at half past nine.', answer:'illetto vabene , e ilnuovo coinquilino arriva allenove emezza', also:['ilnuovo coinquilino arriva allenove emezza'],
         more:D2B4AZ('E il nuovo coinquilino? Quando arriva?', 'And the new flatmate? When does he arrive?'),
         pieces:'illetto vabene e ilnuovo lanuova coinquilino arriva allenove emezza',
@@ -31668,15 +31772,15 @@ const D2B4A_SCRIPT = convoScript({
         { sys:'🎓 Italian university exams are marked out of thirty: trenta is top marks.' }] },
       { skip:() => !d2b4aAltra(), say:[{ sys:'🍵 Noon. Sara and Matteo come in with a hot drink for Giulia; her voice is coming back.' },
         D2B4AG("Ho già preso trenta ieri! E adesso… l'ispezione?", 'I already got thirty yesterday! And now… the inspection?', { 'Ho già preso trenta':'I already got thirty (top marks)', ieri:'yesterday' })] },
-      { sayit:{ en:'Everything’s fine: Mr Zennaro signed, and Lukas is staying.', answer:'tuttobene , ilsignorzennaro hafirmato , e lukas rimane', also:['vatuttobene , hafirmato', 'lukas rimane', 'tuttobene , hafirmato , e lukas rimane', 'vatuttobene , ilsignorzennaro hafirmato , e lukas rimane'],
+      { sayit:{ en:'Everything’s fine: Mr Zennaro signed, and Lukas is staying.', answer:'tuttobene , ilsignorzennaro hafirmato , e lukas resta', also:['vatuttobene , hafirmato', 'lukas resta', 'tuttobene , hafirmato , e lukas resta', 'vatuttobene , ilsignorzennaro hafirmato , e lukas resta'],
         more:D2B4AG('Davvero? E Lukas?', 'Really? And Lukas?'),
-        pieces:'tuttobene vatuttobene ilsignorzennaro hafirmato lukas rimane vavia e',
+        pieces:'tuttobene vatuttobene ilsignorzennaro hafirmato lukas resta vavia e',
         wrong:[{ has:'vavia', reply:D2B4AG('Va via?! Ma perché?', 'He’s leaving?! But why?'), fb:'Lukas is staying.' }],
-        fill:D2B4AL('d2b-sara', 'Ha firmato?! E Lukas rimane!', 'He signed?! And Lukas is staying!'),
-        reply:[D2B4AG('Ha firmato! E Lukas rimane!', 'He signed! And Lukas is staying!', { 'Ha firmato':'he signed', rimane:'stays' })],
-        hint:'Tell her it went well: what the landlord did, and what Lukas is doing.', strong:'<b>Tutto bene</b>: <b>il signor Zennaro</b> + signed, <b>e Lukas</b> + stays.' } },
-      { sayit:{ en:'And he’ll fix the door and the wall.', answer:'e lui sistema laporta e ilmuro', also:['e sistema laporta e ilmuro', 'sistema laporta e laparete', 'e lui sistema laporta e laparete'],
-        pieces:'e lui sistema pulisce laporta ilmuro laparete lospecchio',
+        fill:D2B4AL('d2b-sara', 'Ha firmato?! E Lukas resta!', 'He signed?! And Lukas is staying!'),
+        reply:[D2B4AG('Ha firmato! E Lukas resta!', 'He signed! And Lukas is staying!', { 'Ha firmato':'he signed', resta:'stays (restare)' })],
+        hint:'Tell her it went well: what the landlord did, and what Lukas is doing.', strong:'<b>Tutto bene</b>: <b>il signor Zennaro</b> + signed, <b>e Lukas</b> + stays (restare).' } },
+      { sayit:{ en:'And he’ll fix the door and the wall.', answer:'e lui sistema laporta e ilmuro', also:['e sistema laporta e ilmuro', 'sistema laporta e ilmuro'],
+        pieces:'e lui sistema pulisce laporta ilmuro lospecchio',
         wrong:[{ has:'lospecchio', reply:D2B4AG('Lo specchio? Ma era già rotto…', 'The mirror? But it was already broken…'), fb:'The mirror stays as it is: what will he fix?' }],
         fill:D2B4AG('Anche il muro?!', 'The wall too?!'),
         reply:[D2B4AG("Anche il muro! {Me}, sei un genio. Stasera, tutti sull'altana: offro io!", 'The wall too! {Me}, you’re a genius. Tonight, everyone up on the altana: my treat!', { 'sei un genio':'you’re a genius', "tutti sull'altana":'everyone up on the altana', 'offro io':'my treat' }),
@@ -31687,8 +31791,8 @@ const D2B4A_SCRIPT = convoScript({
       { end:true, then:() => d2b4aFatto() } ] },
   },
 });
-[['inboccaallupo', 'non'], ['buongiorno', 'sono'], ['giulia', 'ee'], ['sì', 'ce'], ['unafoto', 'guardi'], ['guardi', 'lacrepa'], ['rotta', 'con'], ['lacquaalta', 'tutte'], ['incasa', 'lamacchia'],
-  ['ildivano', 'laparete'], ['nostra', 'ilmuro'], ['sì', 'cisono'], ['sì', 'due'], ['tende', 'davanti'], ['vabene', 'e'], ['signorzennaro', 'questoee'], ['lukas', 'ilnuovo'], ['tuttobene', 'ilsignorzennaro'], ['hafirmato', 'e'], ['giulia', 'haperso']]
+[['inboccaallupo', 'non'], ['buongiorno', 'sono'], ['giulia', 'ee'], ['sì', 'ce'], ['unafoto', 'guardi'], ['guardi', 'lacrepa'], ['rotta', 'con'], ['rotta', 'non'], ['lacquaalta', 'tutte'], ['incasa', 'lamacchia'],
+  ['ildivano', 'ilmuro'], ['nostra', 'ilmuro'], ['sì', 'cisono'], ['sì', 'due'], ['tende', 'davanti'], ['vabene', 'e'], ['signorzennaro', 'questoee'], ['lukas', 'ilnuovo'], ['tuttobene', 'ilsignorzennaro'], ['hafirmato', 'e'], ['giulia', 'haperso']]
   .forEach(([a, b]) => COMMA_BEFORE.add('@d2b4a:' + a + ' @d2b4a:' + b));
 
 /* ---------- the study page (level 4: typed) ---------- */
@@ -31699,28 +31803,39 @@ const D2B4A_STUDY = {
   sections:[
     { id:'mobili', title:'1 · I mobili', html:`<table class="ts-num">${[['la porta', 'door'], ['lo specchio', 'mirror'], ['il divano', 'sofa'], ['la tenda', 'curtain'], ['il mobile · i mobili', 'a piece of furniture · furniture'],
         ['il letto', 'bed'], ['la finestra', 'window'], ['il tavolo', 'table'], ['la sedia', 'chair']].map(([a, b]) => D2B4A_SAY(a, b)).join('')}</table>` },
-    { id:'muro', title:'2 · Il muro, la parete', html:`<table class="ts-num">${D2B4A_SAY('il muro', 'wall (outside, or thick)')}${D2B4A_SAY('la parete', 'wall (of a room, inside)')}${D2B4A_SAY("l'entrata · l'uscita", 'way in · way out')}</table>` },
+    { id:'muro', title:'2 · Il muro', html:`<table class="ts-num">${D2B4A_SAY('il muro', 'wall')}${D2B4A_SAY('Il muro è bagnato.', 'The wall is wet.')}${D2B4A_SAY("l'entrata · l'uscita", 'way in · way out')}</table>` },
     { id:'danni', title:"3 · L'ispezione", html:`<table class="ts-num">${[["l'umidità", 'damp'], ['rotto · rotta', 'broken'], ['bagnato · bagnata', 'wet'], ["l'inventario", 'the inventory']].map(([a, b]) => D2B4A_SAY(a, b)).join('')}
-      ${D2B4A_SAY('Lo specchio era già rotto.', 'The mirror was already broken.')}${D2B4A_SAY('La porta non si chiude.', 'The door won’t close.')}${D2B4A_SAY('Non è colpa nostra.', 'It isn’t our fault.')}</table>` },
-    { id:'dove', title:'4 · Dove? Di chi?', html:`<table class="ts-num">${D2B4A_SAY('dietro il divano', 'behind the sofa')}${D2B4A_SAY('davanti alle finestre', 'in front of the windows')}${D2B4A_SAY("nell'angolo", 'in the corner')}
+      ${D2B4A_SAY('la crepa', 'the crack')}
+      ${D2B4A_SAY('Lo specchio era già rotto.', 'The mirror was already broken.')}${D2B4A_SAY('La porta non si chiude.', 'The door won’t close.')}${D2B4A_SAY('per l’umidità', 'because of the damp')}
+      ${D2B4A_SAY('È colpa di…', 'It’s the fault of…')}${D2B4A_SAY('Non è colpa nostra · colpa vostra', 'It isn’t our fault · your fault (you all)')}</table>` },
+    { id:'dove', title:'4 · Dove? Di chi?', html:`<table class="ts-num">${D2B4A_SAY('dietro il divano', 'behind the sofa')}${D2B4A_SAY('davanti alle finestre', 'in front of the windows')}${D2B4A_SAY("nell'angolo", 'in the corner')}${D2B4A_SAY("La crepa è nell'angolo.", 'The crack is in the corner.')}
       ${D2B4A_SAY('Il muro è Suo.', 'The wall is yours (Lei).')}</table><p>To the landlord: <i>Lei</i>, <b>Guardi! · Suo</b>; to Giulia: <i>tu</i>.</p>` },
   ],
   phrasesTitle:'What you’ll say (typed)',
-  phrases:[['Lo specchio era già rotto due anni fa.', 'The mirror was already broken two years ago.', 'Before: era.'], ['Non è rotta: con l’umidità è diventata più grande.', 'It isn’t broken: with the damp, it has got bigger.', ''],
-    ['Guardi dietro il divano: la parete è bagnata.', 'Look behind the sofa: the wall is wet.', 'Lei: guardi.'], ['Allora non è colpa nostra: il muro è Suo.', 'So it isn’t our fault: the wall is yours.', '']],
+  /* (the playtest of 28 Nov: the key sentences of the inspection, seen once here before they are typed: the bending of the rule the designer asked for) */
+  phrases:[['Lo specchio era già rotto due anni fa.', 'The mirror was already broken two years ago.', 'Before: era.'],
+    ['Sì, c’è una foto. Guardi: la crepa è nell’angolo.', 'Yes, there’s a photo. Look: the crack is in the corner.', 'Lei: guardi.'],
+    ['Non è rotta: non si chiude per l’umidità.', 'It isn’t broken: it doesn’t close because of the damp.', 'La porta: rotta.'],
+    ['Dopo l’acqua alta, tutte le porte qui sono così.', 'After the high water, all the doors here are like that.', 'Le porte: sono.'],
+    ['Nessuno fuma in casa. La macchia viene dal muro.', 'Nobody smokes in the house. The stain comes from the wall.', ''],
+    ['Guardi dietro il divano: il muro è bagnato.', 'Look behind the sofa: the wall is wet.', 'Il muro: bagnato.'],
+    ['Allora non è colpa nostra: il muro è Suo.', 'So it isn’t our fault: the wall is yours.', 'Lei: Suo.'],
+    ['Tutto bene: il signor Zennaro ha firmato, e Lukas resta.', 'Everything’s fine: Mr Zennaro signed, and Lukas is staying.', 'Restare: Lesson 1.']],
   vocab:[{ group:'I mobili', words:D2B4A_WORDS.filter(w => /porta|specchio|divano|tenda|mobile|letto|finestra|tavolo|sedia/.test(w.it)) },
-    { group:"L'ispezione", words:D2B4A_WORDS.filter(w => /muro|parete|entrata|umidità|rotto|bagnato|inventario/.test(w.it)) }],
+    { group:"L'ispezione", words:D2B4A_WORDS.filter(w => /muro|crepa|entrata|umidità|rotto|bagnato|inventario/.test(w.it)) }],
   exercises:[
     { type:'mc', q:'What do you look at yourself in?', opts:['lo specchio', 'la tenda', 'il muro'], a:0, why:'Lo specchio: the mirror.', nudge:'In the hall, by the door.' },
     { type:'mc', q:'What are there four of, round the table?', opts:['le sedie', 'le tende', 'le finestre'], a:0, why:'Le sedie: the chairs.', nudge:'You sit on them.' },
-    { type:'mc', q:'What is the word for the wall of a room, inside?', opts:['la parete', 'il tetto', 'il divano'], a:0, why:'La parete: the wall of a room (il muro: a wall, outside or thick).', nudge:'Inside a room.' },
+    { type:'mc', q:'What is the word for a wall?', opts:['il muro', 'il tetto', 'il divano'], a:0, why:'Il muro: the wall.', nudge:'Behind the sofa, it was wet.' },
     { type:'mc', q:'What the water leaves in a wall?', opts:["l'umidità", "l'inventario", 'il mobile'], a:0, why:"L'umidità: damp.", nudge:'After the high water.' },
     { type:'mc', q:'«Lo specchio ___ già rotto.» (before)', opts:['era', 'è', 'sono'], a:0, why:'Before: era già rotto.', nudge:'Two years ago: the imperfect.' },
-    { type:'mc', q:'«La parete è ___.» (wet)', opts:['bagnata', 'bagnato', 'rotto'], a:0, why:'La parete (feminine): bagnata.', nudge:'Parete is feminine.' },
+    { type:'mc', q:'«Il muro è ___.» (wet)', opts:['bagnato', 'bagnata', 'rotta'], a:0, why:'Il muro (masculine): bagnato.', nudge:'Muro is masculine.' },
+    { type:'mc', q:'The wall is the landlord’s. «Il muro è ___.»', opts:['Suo', 'tuo', 'nostro'], a:0, why:'To the landlord (Lei): il muro è Suo.', nudge:'He is Lei.' },
     { type:'mc', q:'How do you say "look!" to the landlord (Lei)?', opts:['Guardi!', 'Guarda!', 'Guardo!'], a:0, why:'Lei: guardi!', nudge:'Polite: -i.' },
     { type:'type', q:'Type it: "the bed"', answer:'il letto', accept:['letto'], why:'Il letto.', nudge:'Lesson 1’s room had two.' },
     { type:'type', q:'Type it: "the furniture" (more than one piece)', answer:'i mobili', accept:['mobili'], why:'Il mobile · i mobili.', nudge:'A piece of furniture: il mobile.' },
     { type:'type', q:'Type it: "the door is broken"', answer:'la porta è rotta', accept:['la porta e rotta'], why:'La porta è rotta (feminine).', nudge:'Porta is feminine: rotta.' },
+    { type:'type', q:'Type it: "it isn’t our fault"', answer:'non è colpa nostra', accept:['non e colpa nostra'], why:'Non è colpa nostra.', nudge:'Ours, with colpa (feminine): nostra.' },
     { type:'type', q:'Type it: "the inventory"', answer:"l'inventario", accept:['inventario', 'l inventario'], why:"L'inventario.", nudge:'The landlord’s list.' },
     { type:'type', q:'Type it: "behind the sofa"', answer:'dietro il divano', accept:[], why:'Dietro il divano.', nudge:'Behind: dietro.' },
     { type:'type', q:'Type it: "the curtains"', answer:'le tende', accept:['tende'], why:'La tenda · le tende.', nudge:'More than one: le …e.' },
@@ -31748,12 +31863,18 @@ function d2b4aGiuliaVia(){
   setTimeout(() => { const Q = d2b4aRec(); if (Q.step === 'via'){ Q.step = 'zennaro'; Q.zennaro = true; save(); renderHUD(); d2bArrange(true); d2bMeet('d2b-zennaro'); } }, 1200);
 }
 function d2b4aFatto(){ const R = d2b4aRec(); Object.assign(R, { step:'fatto', home:false, zennaro:false, lukas:false }); save(); treeDone(D2B4A_ID); }
-/* in through Giulia's door while B4a waits: it begins (Friday, 8:30) */
-function d2b4aDoor(d){
-  if (!d || d.id !== 'd2b-casa' || !d2b4aOpen() || d2bIsDone(D2B4A_ID) || treeBegun(D2B4A_ID)) return;
-  if (d2bLive('b3b') || d2bLive('b3a')) return;
+/* B4a can begin now (open, not begun, no other node of the flat's going on) */
+const d2b4aCanBegin = () => d2b4aOpen() && !d2bIsDone(D2B4A_ID) && !treeBegun(D2B4A_ID) && !d2bLive('b3b') && !d2bLive('b3a');
+/* it begins (Friday, 8:30): in through Giulia's door, or, when you are in the flat already (B3a ends there: the playtest of 28 Nov, "I had to leave
+   and come back into the building"), as soon as B3a's completion screen is closed (the tick below; the header and the objective then say it), or by
+   talking to Giulia in the hall */
+function d2b4aBegin(){
   d2bBegin(D2B4A_ID, treeStudyNeeded(D2B4A_ID) ? 'studio' : 'giulia');
   setTimeout(() => toast(`<b>L’ispezione</b> · <b>Venerdì, le otto e mezza.</b> ${d2b4aAltra() ? 'Giulia, home, a scarf up to her nose: no voice.' : 'Giulia in the hall, her bag on her shoulder.'}`), 1200);
+}
+function d2b4aDoor(d){
+  if (!d || d.id !== 'd2b-casa' || !d2b4aCanBegin()) return;
+  d2b4aBegin();
 }
 const D2B4A_FRASI = [{ key:'era gia', label:'Era già…', words:'era già', en:'it was already…' }, { key:'non e colpa nostra', label:'Non è colpa nostra', words:'non è colpa nostra', en:'it isn’t our fault' }];
 SET_PHRASES.push(...D2B4A_FRASI.map(p => ({ ...p, from:'tree:' + D2B4A_ID })));
@@ -31765,11 +31886,12 @@ function d2b4aComplete(){
 }
 function d2b4aTalk(npc){
   if (!d2b4aOpen() || !npc || d2bIsDone(D2B4A_ID)) return false;
+  if (npc.id === 'd2b-giulia' && S.scene === 'vz-d2b-casa' && d2b4aCanBegin()) d2b4aBegin();
   const R = d2b4aRec(), st = R.step;
   if (!['studio', 'giulia', 'via', 'zennaro', 'mezzogiorno'].includes(st)) return false;
   d2bMeet(npc.id);
   if (st === 'studio' && npc.id === 'd2b-giulia'){
-    if (!treeStudyNeeded(D2B4A_ID)){ R.step = 'giulia'; save(); return scriptOpen('d2b4a', 'giulia'); }
+    if (!treeStudyNeeded(D2B4A_ID)){ R.step = 'giulia'; save(); renderHUD(); return scriptOpen('d2b4a', 'giulia'); }
     return d2bStudyFirst(npc, D2B4A_ID, D2B4AG('{Me}! Venerdì… l’ispezione. Prima studia le parole dei mobili, poi ti spiego tutto.', '{Me}! Friday… the inspection. First study the furniture words, then I’ll explain everything.', { 'le parole dei mobili':'the furniture words', 'ti spiego tutto':'I’ll explain everything' }));
   }
   if (st === 'giulia' && npc.id === 'd2b-giulia') return scriptOpen('d2b4a', 'giulia');
@@ -31786,7 +31908,8 @@ function d2b4aObjective(){
 }
 function d2b4aGuide(near){
   if (!d2b4aOpen() || d2bIsDone(D2B4A_ID)) return null;
-  const st = d2bStep('b4a'); if (st === 'start') return null;
+  const st = d2bStep('b4a');
+  if (st === 'start') return null;
   if (S.scene !== 'vz-d2b-casa') return '<b>L’ispezione</b> · in Giulia’s flat (her door on the fondamenta, <kbd>M</kbd>).';
   if (st === 'studio') return '<b>L’ispezione</b> · first the study page (the Albero: <b>📖 Studia</b>), then Giulia.';
   if (st === 'giulia') return near && near.id === 'd2b-giulia' ? 'Giulia, about to leave. Listen to her three things (<kbd>E</kbd>).' : '<b>L’ispezione</b> · Giulia is in the hall: talk to her before she goes.';
@@ -31799,6 +31922,7 @@ treeNode(D2B4A_ID).hooks = {
   objective:() => d2b4aObjective(),
   guide:near => d2b4aGuide(near),
   door(d){ d2b4aDoor(d); return undefined; },
+  tick(){ if (S.scene === 'vz-d2b-casa' && !modalOpen && !dialogOpen && d2b4aCanBegin() && (d2bPeek('b3a') || {}).shown !== false) d2b4aBegin(); return undefined; },
   onClose(closedId){
     const R = d2bPeek('b4a'); if (!R) return undefined;
     if (closedId === 'd2b-giulia' && R.step === 'fatto' && !R.shown){ setTimeout(d2b4aComplete, 300); return true; }
@@ -31861,7 +31985,7 @@ d2Node({ id:'d2-b3b', branch:'b', parent:'d2-b2', depth:3, doc:'b3b-ca-foscari',
    (il professor Bortolin) use Lei. Hear it, repeat it: Giulia has lost her voice (the cold after the high water): she whispers each fact to you, and you
    say it to the secretary, then to the professor.
    The conversations (flow.js opens each), and l'altra pista's (B3a or B4a done first: Giulia has already sat her exam; the office becomes Lukas's
-   enrolment, the same words: è iscritta → deve iscriversi, his Erasmus course, Dov'è il professore?, Potrebbe firmare il piano di studi?):
+   enrollment, the same words: è iscritta → deve iscriversi, his Erasmus course, Dov'è il professore?, Potrebbe firmare il piano di studi?):
      cortile    / cortileA    Scene 1, the courtyard: Giulia's whisper (and Lukas, in l'altra pista); where is the office?
      pavan      / pavanA      Scene 2, the office on the first floor: la signora Pavan (two checks); only the professor can; where is he?
      lab        / labA        Scene 3, the lab on the ground floor, then the professor's study (a picture card): the new date (a check) / the signature
@@ -31883,7 +32007,7 @@ const D2B3B_WORDS = [
   { it:'la filosofia', g:'f', en:'philosophy', also:['filosofia'], note:'Giulia studia filosofia: è al terzo anno.' },
   { it:'la tesi', g:'f', en:'thesis, dissertation', also:['tesi'], note:'La tesi su Platone: the plural is the same, le tesi.' },
   { it:'il laboratorio', g:'m', en:'lab, workshop', also:['laboratorio', 'laboratori'], note:'Il laboratorio di lingue, al piano terra.' },
-  { it:'iscriversi (a)', en:'to enrol (in)', also:['iscritta', 'iscritto', 'iscriversi', 'iscrivermi', 'iscrive', 'iscritti'], note:'È iscritta al terzo anno · si è iscritta nel 2024 · deve iscriversi.' },
+  { it:'iscriversi (a)', en:'to enroll (in)', also:['iscritta', 'iscritto', 'iscriversi', 'iscrivermi', 'iscrive', 'iscritti'], note:'È iscritta al terzo anno · si è iscritta nel 2024 · deve iscriversi.' },
   { it:'la pratica', g:'f', en:'a procedure, the paperwork (also: practice)', also:['pratica', 'pratiche'], note:'È una pratica sua: it’s his procedure.' },
   { it:"l'esame", g:'m', en:'exam', also:['esame', 'esami', "dell'esame", "all'esame"], note:'L’esame è venerdì alle nove.' },
   { it:"l'appello", g:'m', en:'an exam sitting, a date', also:['appello', 'appelli'], note:'Per cambiare un appello ci vuole un motivo serio.' },
@@ -31912,7 +32036,7 @@ const D2B3B_HOWTO = { title:"A Ca' Foscari: è iscritta, Potrebbe…?", html:`
   <p><b>Lei, in the office:</b> <i>Buongiorno · Scusi, professore! · Ha un minuto?</i>. On paper the secretary writes <i>la studentessa</i>; to you she says <i>Lei</i>.</p>
   <p><b>Professore → professor before a name:</b> <i>il professor Bortolin</i>.</p>
   <div class="callout culture hb-boxed"><p><b>Gli esami.</b> At an Italian university most exams are oral, in the professor's study, and marked out of thirty
-    (<i>trenta e lode</i>: thirty with honours). Each exam has several dates, <i>gli appelli</i>, and a student picks one.</p></div>` };
+    (<i>trenta e lode</i>: thirty with honors). Each exam has several dates, <i>gli appelli</i>, and a student picks one.</p></div>` };
 
 /* ---------- the conversations: the beats shared by the story and l'altra pista ---------- */
 const D2B3B_WHISPER = { sys:'🤫 Giulia whispers in your ear: you say it out loud.' };
@@ -31976,9 +32100,9 @@ const D2B3B_SCRIPT = convoScript({
     dellesame:{ label:"dell'esame", en:'of the exam' }, 
     grazie:{ label:'Grazie', en:'thank you', cl:true, ex:true }, mille:{ label:'mille', en:'a thousand (grazie mille: thanks a lot)' }, prego:{ label:'Prego', en:'you’re welcome', cl:true }, arrivederci:{ label:'Arrivederci', en:'goodbye (polite)', cl:true, ex:true },
     eadesso:{ label:'E adesso', en:'and now', cl:true }, adesso:{ label:'Adesso', en:'now', cl:true }, lepulizie:{ label:'le pulizie', en:'the cleaning' }, acasa:{ label:'a casa', en:'home, at home' }, laltana:{ label:"l'altana", en:'the roof terrace' },
-    /* l'altra pista: Lukas's enrolment */
+    /* l'altra pista: Lukas's enrollment */
     ilmioamico:{ label:'il mio amico', en:'my friend (a man)' }, lukas:{ label:'Lukas', en:'Lukas', keep:true }, unostudente:{ label:'uno studente', en:'a student (a man)' }, unastudentessa:{ label:'una studentessa', en:'a student (a woman)' },
-    erasmus:{ label:'Erasmus', en:'Erasmus (the exchange)', keep:true }, deve:{ label:'Deve', en:'he has to', cl:true }, iscriversi:{ label:'iscriversi', en:'enrol' }, al:{ label:'al', en:'in the' }, corso2:{ label:'corso', en:'course', words:'corso' },
+    erasmus:{ label:'Erasmus', en:'Erasmus (the exchange)', keep:true }, deve:{ label:'Deve', en:'he has to', cl:true }, iscriversi:{ label:'iscriversi', en:'enroll' }, al:{ label:'al', en:'in the' }, corso2:{ label:'corso', en:'course', words:'corso' },
     firmare:{ label:'firmare', en:'sign' }, ilsuopiano:{ label:'il suo piano', en:'his plan' }, distudi:{ label:'di studi', en:'of studies' },
   },
   convos:{
@@ -31992,11 +32116,11 @@ const D2B3B_SCRIPT = convoScript({
     cortileA:{ npc:'d2b-giulia', label:"A Ca' Foscari", beats:[
       { say:[{ sys:'🏛️ Ca’ Foscari’s courtyard: the well-head, students on the steps. Giulia, a scarf up to her nose; Lukas with a folder of papers.' },
         D2B3BG("{Me}… niente voce. L'acqua alta… i piedi bagnati… e adesso questo.", '{Me}… no voice. The high water… wet feet… and now this.', { 'niente voce':'no voice', "L'acqua alta":'the high water', 'i piedi bagnati':'wet feet' }),
-        D2B3BK('Ciao, {Me}! Devo iscrivermi ai corsi Erasmus entro lunedì. Ma la segreteria vuole un foglio, e io non ce l’ho…', 'Hi, {Me}! I have to enrol in my Erasmus courses by Monday. But the office wants a form, and I haven’t got it…',
-          { 'Devo iscrivermi':'I have to enrol', 'ai corsi':'in the courses', 'entro lunedì':'by Monday', 'un foglio':'a form', 'non ce l’ho':'I haven’t got it' }),
+        D2B3BK('Ciao, {Me}! Devo iscrivermi ai corsi Erasmus entro lunedì. Ma la segreteria vuole un foglio, e io non ce l’ho…', 'Hi, {Me}! I have to enroll in my Erasmus courses by Monday. But the office wants a form, and I haven’t got it…',
+          { 'Devo iscrivermi':'I have to enroll', 'ai corsi':'in the courses', 'entro lunedì':'by Monday', 'un foglio':'a form', 'non ce l’ho':'I haven’t got it' }),
         D2B3BG('Parli tu con la segreteria? Io ti dico cosa dire.', 'Will you talk to the office? I’ll tell you what to say.', { 'Parli tu':'will you talk (tu)', 'ti dico cosa dire':'I’ll tell you what to say' })] },
-      { check:{ prompt:'What’s Lukas’s problem?', line:D2B3BK('Devo iscrivermi ai corsi Erasmus entro lunedì. Ma la segreteria vuole un foglio, e io non ce l’ho…', 'I have to enrol in my Erasmus courses by Monday. But the office wants a form, and I haven’t got it…'),
-        options:['He must enrol in his Erasmus courses by Monday, and the office wants a form he hasn’t got.', 'He has lost his voice.', 'He wants to leave the flat.'], a:0,
+      { check:{ prompt:'What’s Lukas’s problem?', line:D2B3BK('Devo iscrivermi ai corsi Erasmus entro lunedì. Ma la segreteria vuole un foglio, e io non ce l’ho…', 'I have to enroll in my Erasmus courses by Monday. But the office wants a form, and I haven’t got it…'),
+        options:['He must enroll in his Erasmus courses by Monday, and the office wants a form he hasn’t got.', 'He has lost his voice.', 'He wants to leave the flat.'], a:0,
         why:'<i>Devo iscrivermi… entro lunedì… la segreteria vuole un foglio.</i>', nudge:'Listen again: what must he do by Monday?' } },
       D2B3B_DOVE,
       { end:true, then:() => d2b3bStep('segreteria') } ] },
@@ -32036,7 +32160,7 @@ const D2B3B_SCRIPT = convoScript({
           { 'Per cambiare un appello':'to change an exam date', 'ci vuole un motivo serio':'you need a serious reason', 'la salute':'health', 'il lavoro':'work', 'non è un motivo':'isn’t a reason' })],
         hint:'Say what Giulia whispered: the exam, when, and what else is at that very hour.', strong:'<b>Il suo esame è</b> + Friday + at nine, <b>ma</b> + Friday at nine + <b>c’è</b> + an inspection + at her flat.' } },
       { check:{ prompt:'What does the secretary say?', line:D2B3BP('Per cambiare un appello ci vuole un motivo serio: la salute, il lavoro… Una casa non è un motivo.', 'To change an exam date you need a serious reason: health, work… A flat isn’t a reason.'),
-        options:['A flat isn’t a serious reason; you need health or work.', 'Fine, the exam is moved.', 'The exam is cancelled.'], a:0, why:'<i>Una casa non è un motivo.</i>', nudge:'Listen again: is a flat a reason?' } },
+        options:['A flat isn’t a serious reason; you need health or work.', 'Fine, the exam is moved.', 'The exam is canceled.'], a:0, why:'<i>Una casa non è un motivo.</i>', nudge:'Listen again: is a flat a reason?' } },
       { say:[D2B3BG("(sussurra, in fretta) Di' che se perdo la casa, perdo anche l'università: non ho un altro posto a Venezia!", '(a whisper, urgent) Say that if I lose my flat, I lose university too: I haven’t got another place in Venice!', { 'se perdo la casa':'if I lose my flat', "perdo anche l'università":'I lose university too', 'un altro posto':'another place' })] },
       { sayit:{ en:'If she loses her flat, she loses university too: she hasn’t got another place in Venice.', answer:'se perde lacasa , perde anche luniversita , nonha unaltroposto avenezia',
         also:['se perde lacasa , perde luniversita', 'nonha unaltroposto avenezia', 'se perde lacasa , perde anche luniversita'],
@@ -32058,21 +32182,21 @@ const D2B3B_SCRIPT = convoScript({
         fill:D2B3BP('Uno studente Erasmus? Bene.', 'An Erasmus student? Good.'),
         reply:[D2B3BP('Erasmus? E cosa deve fare?', 'Erasmus? And what does he have to do?', { 'cosa deve fare?':'what does he have to do?' })],
         hint:'Greet her (Lei) and say who Lukas is.', strong:'<b>Buongiorno</b>. <b>Il mio amico</b> Lukas <b>è</b> + a student + Erasmus.' } },
-      { say:[D2B3BG('(sussurra) Deve iscriversi al corso di Storia della filosofia.', '(a whisper) He has to enrol in the History of Philosophy course.', { 'Deve iscriversi':'he has to enrol' })] },
-      { sayit:{ en:'He has to enrol in the History of Philosophy course.', answer:'deve iscriversi al corso2 di storia dellafilosofia', also:['deve iscriversi a filosofia', 'corso di storia dellafilosofia'],
+      { say:[D2B3BG('(sussurra) Deve iscriversi al corso di Storia della filosofia.', '(a whisper) He has to enroll in the History of Philosophy course.', { 'Deve iscriversi':'he has to enroll' })] },
+      { sayit:{ en:'He has to enroll in the History of Philosophy course.', answer:'deve iscriversi al corso2 di storia dellafilosofia', also:['deve iscriversi a filosofia', 'corso di storia dellafilosofia'],
         pieces:'deve iscriversi iscritto al corso2 di storia dellafilosofia dellatesi',
-        fill:D2B3BP('Iscriversi a Storia della filosofia, vedo.', 'To enrol in History of Philosophy, I see.'),
-        reply:[D2B3BP('Per iscriversi ci vuole il piano di studi, firmato dal professore. È una pratica sua: io non posso.', 'To enrol you need the study plan, signed by the professor. It’s his procedure: I can’t.',
+        fill:D2B3BP('Iscriversi a Storia della filosofia, vedo.', 'To enroll in History of Philosophy, I see.'),
+        reply:[D2B3BP('Per iscriversi ci vuole il piano di studi, firmato dal professore. È una pratica sua: io non posso.', 'To enroll you need the study plan, signed by the professor. It’s his procedure: I can’t.',
           { 'ci vuole':'you need', 'il piano di studi':'the study plan', 'firmato dal professore':'signed by the professor', 'È una pratica sua':'it’s his procedure' })],
         hint:'Say what Lukas has to do, and which course (Giulia whispered it).', strong:'<b>Deve iscriversi</b> + in the + course + of History + of philosophy.' } },
-      { check:{ prompt:'What does the secretary want?', line:D2B3BP('Per iscriversi ci vuole il piano di studi, firmato dal professore.', 'To enrol you need the study plan, signed by the professor.'),
+      { check:{ prompt:'What does the secretary want?', line:D2B3BP('Per iscriversi ci vuole il piano di studi, firmato dal professore.', 'To enroll you need the study plan, signed by the professor.'),
         options:['The study plan, signed by the professor.', 'Lukas’s passport.', 'Nothing: he’s enrolled.'], a:0, why:'<i>Il piano di studi, firmato dal professore.</i>', nudge:'Listen again: who has to sign what?' } },
       D2B3B_PROF,
       { end:true, then:() => d2b3bStep('lab') } ] },
 
     /* ---------- Scene 3 · the lab, then the professor's study ---------- */
     lab:{ npc:'d2b-studente', label:'Il laboratorio', beats:[
-      { say:[{ sys:'🖥️ The language lab: old computers, shelves of books, students at the screens. A grey-bearded man in a scarf is heading out.' }] },
+      { say:[{ sys:'🖥️ The language lab: old computers, shelves of books, students at the screens. A gray-bearded man in a scarf is heading out.' }] },
       D2B3B_LAB,
       { say:[D2B3BG('(sussurra) È il professore del mio corso… e della mia tesi.', '(a whisper) He’s the professor of my course… and of my thesis.', { 'della mia tesi':'of my thesis' })] },
       D2B3B_SCUSI,
@@ -32098,7 +32222,7 @@ const D2B3B_SCRIPT = convoScript({
       D2B3B_VOCE,
       { end:true, then:() => d2b3bStep('fuori') } ] },
     labA:{ npc:'d2b-studente', label:'Il laboratorio', beats:[
-      { say:[{ sys:'🖥️ The language lab: old computers, shelves of books, students at the screens. A grey-bearded man in a scarf is heading out.' }] },
+      { say:[{ sys:'🖥️ The language lab: old computers, shelves of books, students at the screens. A gray-bearded man in a scarf is heading out.' }] },
       D2B3B_LAB,
       D2B3B_SCUSI,
       D2B3B_STUDIO,
@@ -32152,7 +32276,7 @@ const D2B3B_STUDY = {
         ['lo studio', 'study; a study, an office'], ['lo studente · la studentessa', 'student'], ['il professore · la professoressa', 'professor']].map(([a, b]) => D2B3B_SAY(a, b)).join('')}</table>` },
     { id:'esame', title:"2 · L'esame, la segreteria", html:`<table class="ts-num">${[["l'esame", 'exam'], ["l'appello", 'an exam sitting, a date'], ['la segreteria', 'the (university) office'], ['la pratica', 'a procedure, the paperwork']].map(([a, b]) => D2B3B_SAY(a, b)).join('')}</table>
       <p>On the corridor's posters: <i>la formazione, l'istruzione, l'educazione</i> (training, schooling, education).</p>` },
-    { id:'iscritta', title:'3 · Iscriversi', html:`<table class="ts-num">${D2B3B_SAY('Giulia è iscritta al terzo anno di Filosofia.', 'Giulia is enrolled in the third year of Philosophy.')}${D2B3B_SAY('Si è iscritta nel 2024.', 'She enrolled in 2024.')}${D2B3B_SAY('Lukas deve iscriversi.', 'Lukas has to enrol.')}</table>
+    { id:'iscritta', title:'3 · Iscriversi', html:`<table class="ts-num">${D2B3B_SAY('Giulia è iscritta al terzo anno di Filosofia.', 'Giulia is enrolled in the third year of Philosophy.')}${D2B3B_SAY('Si è iscritta nel 2024.', 'She enrolled in 2024.')}${D2B3B_SAY('Lukas deve iscriversi.', 'Lukas has to enroll.')}</table>
       <p>A woman: <b>iscritta</b>; a man: <b>iscritto</b>.</p>` },
     { id:'potrebbe', title:'4 · Potrebbe…? · Lei', html:`<table class="ts-num">${D2B3B_SAY('Potrebbe cambiare la data?', 'Could you change the date?')}${D2B3B_SAY('Scusi, professore! Ha un minuto?', 'Excuse me, professor! Have you got a minute?')}${D2B3B_SAY('Ha perso la voce.', 'She has lost her voice.')}</table>
       <p>The office and the professor: <i>Lei</i>. Giulia: <i>tu</i>.</p>` },
@@ -32185,7 +32309,7 @@ const D2B3B_STUDY = {
      studio      begun, the study page still to do (Giulia sends you to it)
      cortile     Scene 1 (Giulia, the courtyard; the history card first) → segreteria (up the stairs: la signora Pavan) → lab (down again: the
                  language lab, the student, the professor) → fuori (back to Giulia in the courtyard) → fatto (the toast: d2-b-fine, branch.js)
-   L'altra pista (d2Altra: B3a or B4a done first): the same rooms, Lukas's enrolment (the conversations' ...A versions). */
+   L'altra pista (d2Altra: B3a or B4a done first): the same rooms, Lukas's enrollment (the conversations' ...A versions). */
 const d2b3bRec = () => d2bRec('b3b');
 const d2b3bOpen = () => d2bOpen(D2B3B_ID);
 function d2b3bStep(st){ const R = d2b3bRec(); R.step = st; save(); renderHUD(); d2bArrange(true);
@@ -32210,7 +32334,7 @@ const D2B3B_FRASI = [{ key:'potrebbe', label:'Potrebbe…?', words:'potrebbe', e
 SET_PHRASES.push(...D2B3B_FRASI.map(p => ({ ...p, from:'tree:' + D2B3B_ID })));
 function d2b3bComplete(){
   d2bComplete('b3b', D2B3B_ID, d2b3bAltra()
-      ? `Lukas had to enrol in his Erasmus courses, and Giulia had no voice: you spoke for both. At the office, la signora Pavan wanted the <b>piano di studi</b> signed
+      ? `Lukas had to enroll in his Erasmus courses, and Giulia had no voice: you spoke for both. At the office, la signora Pavan wanted the <b>piano di studi</b> signed
         by the professor; in the lab you found il professor Bortolin (<b>Scusi, professore! Ha un minuto?</b>) and in his study he signed. <b>Lukas è iscritto.</b>`
       : `Giulia's exam was on Friday at nine, the hour of the inspection, and she had lost her voice. She whispered, you spoke: at the office (<b>è iscritta al terzo anno di
         Filosofia</b>) only the professor could move it; in the lab you found il professor Bortolin, and in his study you asked: <b>Potrebbe cambiare la data dell'esame?</b>
@@ -32279,7 +32403,7 @@ Object.assign(treeNode(D2B3B_ID).hooks, {
 /* ===== units/venezia/tree/d2-b3b/debug.js ===== */
 /* District 2 · B3b · A Ca' Foscari: the tests' jumps. __debug.d2b3bAt(step, o): B2 done first (its lead: B3b unless o.lead), then B3b at a step: 'start'
    (open, not begun: you at the portal), 'cortile' (begun, the study page done: in the courtyard by Giulia), 'segreteria' (upstairs, at the counter),
-   'lab' (the lab), 'fuori' (back in the courtyard), 'fatto'; o.altra: B3a and B4a done first (l'altra pista: Lukas's enrolment); o.study:false keeps
+   'lab' (the lab), 'fuori' (back in the courtyard), 'fatto'; o.altra: B3a and B4a done first (l'altra pista: Lukas's enrollment); o.study:false keeps
    the study page undone (step 'studio'). */
 Object.assign(window.__debug, {
   d2b3bAt(step, o = {}){
@@ -60975,7 +61099,7 @@ Object.assign(VZ_ROOMS, {
       /* the kitchen: the fridge (the rota on it), the cooker and the sink, the big table, the free room's door */
       { id:'frigo', kind:'d2bfridge', x:8.95, y:0.05, w:0.75, d:0.65, h:1.85, it:'il frigo', en:'the fridge: the rota on its door' },
       { id:'cucina', kind:'kitchen', x:9.85, y:0, w:2.35, d:0.6, h:0.9, it:'la cucina', en:'the kitchen: small, the cooker and the sink' },
-      { id:'camera-libera', kind:'d2bdoor', wall:true, x:12.45, w:0.85, z:0, h:2.2, sign:'LIBERA', it:'la stanza libera', en:'the free room: a bed, a wardrobe, a window on the rio' },
+      { id:'camera-libera', kind:'d2bdoor', wall:true, x:12.45, w:0.85, z:0, h:2.2, sign:'LIBERA', it:'la stanza libera', en:'the spare room: a bed, a wardrobe, a window on the rio' },
       { id:'tavolo', kind:'dinnertable', x:9.75, y:2.7, w:2.3, d:1.0, h:0.76, places:4, chairs:[[-0.6, -0.8], [0.6, -0.8], [-0.6, 0.8], [0.6, 0.8]], it:'il tavolo', en:'the big table, four chairs round it' },
     ],
     people:{} },
@@ -60998,7 +61122,7 @@ Object.assign(VZ_ROOMS, {
     zones:[{ x0:0, x1:5.4, floor:'terrazzo', wall:'cream' }, { x0:5.4, x1:11, floor:'terrazzo', wall:'boiserie' }],
     exit:{ id:'d2b-segreteria-exit', x:1.4, w:1.3, to:'vz-d2b-foscari', it:'le scale', en:'the stairs down to the courtyard' }, spawn:{ x:2.05, y:4.9 },
     props:[
-      { id:'manifesti', kind:'d2bposters', wall:true, x:0.4, w:4.6, z:0.9, h:1.3, it:'i manifesti', en:'the posters: courses, enrolments, a writing workshop' },
+      { id:'manifesti', kind:'d2bposters', wall:true, x:0.4, w:4.6, z:0.9, h:1.3, it:'i manifesti', en:'the posters: courses, enrollments, a writing workshop' },
       { id:'insegna', kind:'d2bsign', wall:true, x:6.3, w:3.8, z:2.45, h:0.75, text:'Segreteria didattica', sub:'CA’ FOSCARI · PRIMO PIANO', look:false },
       { id:'banco', kind:'shopcounter', x:6.0, y:1.75, w:4.2, d:0.75, h:1.05, it:'la segreteria', en:'the office’s counter: forms, stamps, a bell' },
       { id:'armadio', kind:'cabinet', x:6.2, y:0, w:1.9, d:0.6, h:2.3, it:'l’armadio', en:'the cupboard: the files of every student' },
@@ -72615,7 +72739,7 @@ Object.assign(VZ_PROP_ART, {
       g.fillStyle = '#e8e4da'; g.fillRect(cx - vzM(0.18), ty + vzM(0.12), vzM(0.36), vzM(0.12));
       g.strokeStyle = '#2a2a2e'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx + vzM(0.3), ty + vzM(0.15), 2.6, Math.PI, 0); g.stroke(); }
   } },
-  /* the corridor's posters: courses, enrolments, a writing workshop, a concert */
+  /* the corridor's posters: courses, enrollments, a writing workshop, a concert */
   /* the language lab's sign (the review of 21 Nov: the plain wall lettering was too faint to read): a panel in Ca' Foscari's red on two brackets,
      the name in white, the university's name small under it */
   d2bsign:{ bg(g, p, R){

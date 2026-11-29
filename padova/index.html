@@ -253,7 +253,7 @@ kbd{font:700 12px var(--body);background:var(--carta);color:var(--notte);border-
 .hb-al-btn.has-new::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--rosso);border:2px solid var(--carta)}
 .tabs .hb-al-btn.hb-point{background:var(--giallo);color:var(--notte);border-radius:8px 8px 0 0;border-bottom-color:var(--notte);animation:alPulse 1.4s ease-in-out infinite}
 @keyframes alPulse{0%,100%{box-shadow:0 0 0 3px rgba(244,185,40,.85)}50%{box-shadow:0 0 0 8px rgba(244,185,40,.3)}}
-@media (prefers-reduced-motion: reduce){ .tabs .hb-al-btn.hb-point{animation:none;box-shadow:0 0 0 4px rgba(244,185,40,.85)} }
+@media (prefers-reduced-motion: reduce){ .tn.next{animation:none} .tabs .hb-al-btn.hb-point{animation:none;box-shadow:0 0 0 4px rgba(244,185,40,.85)} }
 .hb-point-line{position:fixed;top:0;left:0;width:max-content;max-width:270px;white-space:normal;text-align:left;background:var(--notte);color:#fffdf8;font-weight:600;font-size:13.5px;line-height:1.35;padding:7px 11px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.28);z-index:6;pointer-events:none;letter-spacing:0;text-transform:none}
 .hb-point-line::before{content:'';position:absolute;top:-6px;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--notte)}
 .hb-point-line b{color:var(--giallo)}
@@ -307,6 +307,8 @@ ul.albero li.lv-2 > ul::before{height:46px}
 .tn{display:flex;flex-direction:column;gap:3px;width:200px;height:170px;overflow:hidden;text-align:left;background:#fffdf8;border:2px solid var(--cobalto);border-radius:12px;padding:8px 11px 9px;cursor:pointer;font:inherit;color:var(--inchiostro);box-shadow:0 3px 0 rgba(15,34,96,.35);transition:transform .12s}
 .tn:hover{transform:translateY(-2px)}
 .tn:focus-visible, .tn.sel{outline:3px solid var(--rosso);outline-offset:2px}
+.tn.next{outline:3px solid var(--giallo);outline-offset:3px;animation:al-next 1.6s ease-in-out 3}      /* the next node, shown after one is done (ui/tree.js TREEUI.focus) */
+@keyframes al-next{50%{outline-offset:7px}}
 .tn-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .tn-lv{color:var(--rosso)}
 .tn-st{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 7px;background:var(--giallo);color:var(--notte);letter-spacing:.06em}
@@ -8883,17 +8885,19 @@ function csEnded(){
 }
 /* a Say it beat (or a What next? option once picked): the task, the tiles */
 function csAsk(s, o = {}){
-  const C = convo.sc; if (!o.keep){ C.beat = s; C.near = {}; C.sig = null; C.miss = 0; C.stall = 0; C.misses = 0; C.got = {}; C.gotSaid = {}; C.tilesOn = false; }
+  const C = convo.sc; if (!o.keep){ C.beat = s; C.near = {}; C.sig = null; C.miss = 0; C.stall = 0; C.misses = 0; C.got = {}; C.gotSaid = {}; C.tilesOn = false; C.help = false; }
   const typed = csTypedBeat(C, s);
   /* the exact prompt (the designer, 16 Nov): en, the English sentence to say; a task with it is only its context, before it */
   const task = s.en ? `${s.task ? `<b>Your turn:</b> ${fill(s.task)} ` : ''}<b>${typed ? 'Say it in Italian (type it)' : 'Say it in Italian'}:</b> “${esc(fill(s.en))}”` : s.task ? `<b>Your turn:</b> ${fill(s.task)}` : '';
   /* a Your turn: note the beat's hint says too (hintSame): not printed; the hint (the longer of the two) says it, and stays with a Consiglio
      (csHint: C.fold) */
+  /* (no hint up front: csHelp. The task is then printed; the hint that says it too comes with the help) */
   if (!o.keep){ const mild = s.task && !s.en && typeof s.hint === 'string' ? fill(s.hint) : '';      // (a hint that changes, a function, is not folded)
     C.fold = mild && hintSame(fill(s.task), mild) ? hintLonger(mild, fill(s.task)) : null; }
+  const fold = C.fold && csHelp(C);
   enqueue(() => {
     if (!convo || convo.sc !== C) return;
-    if (task && !o.keep && !C.fold) _sysLine(`<span class="cs-task">${task}</span>`);
+    if (task && !o.keep && !fold) _sysLine(`<span class="cs-task">${task}</span>`);
     if (typed){
       convo.mode = 'cssay'; builder.hidden = true; choices.hidden = true;
       $('#typerEn').textContent = fill(s.en || String(s.task || '').replace(/<[^>]+>/g, ''));
@@ -8920,16 +8924,30 @@ function csTilesOffer(C){
     C.tilesOn = true; choices.hidden = true; typer.hidden = true; csAsk(C.beat, { keep:true }); };
   _showChoices([{ label:'Stuck? Say it with tiles…', cls:'cs-mode cs-tiles', fn:sure }], { focus:false });
 }
+/* the help (the designer's playtest of 28 Nov: "if it has a 'Say it in Italian' it doesn't need a suggestion unless you mess up 2 times or make an
+   error"): a Say it's hint (Suggerimento: its hint, then its strong one) shows only once the player has missed twice, or made an error a rule
+   names (a wrong form, a slip: its feedback); before that the prompt alone. The help after misses is as it was. Only a Say it with its English
+   sentence (en: "Say it in Italian: …"); a Your turn task without one keeps its hint up front (it is the task's information: the plaque, the
+   guide's date), and so does a beat with hintFirst:true, or whose hint gives a figure its English hasn't (a date: the designer, 18 Nov, "the date
+   should be given in English as a suggestion every time there is a question asking about a date"; scripts/date-lint.js). */
+const csHelp = C => !!(C && (C.help || (C.miss || 0) >= 2 || !C.beat || !C.beat.en || C.beat.hintFirst || csHintFacts(C.beat)));
+function csHintFacts(s){
+  const h = typeof s.hint === 'function' ? s.hint() : s.hint; if (!h) return false;
+  const have = new Set(String(fill(s.en)).match(/\d+/g) || []);
+  return (String(h).replace(/<[^>]+>/g, '').match(/\d+/g) || []).some(n => !have.has(n));
+}
 function csHint(fb, again){
   const C = convo && convo.sc, s = C && C.beat; if (!s) return;
+  if (!fb && !csHelp(C)){ hintEl.hidden = true; return; }
   const step = C.name + ':' + (C.opt ? C.opt.id : C.i), tries = stepTries(convo.st, step);
   const hv = x => typeof x === 'function' ? x() : x;
   const mild0 = s.hint ? fill(hv(s.hint)) : '', strong = s.strong ? fill(hv(s.strong)) : null;
   /* the task folded into the hint (csAsk: C.fold) stays on screen: the stronger hint is added to it, not put in its place */
-  const fold = C.fold && C.beat === s ? C.fold : null, mild = fold || mild0;
+  const fold = C.fold && C.beat === s && csHelp(C) ? C.fold : null, mild = fold || mild0;
   const h0 = again ? strong || mild : hintAfter(tries, mild, strong), h = fold && h0 !== fold ? (hintSame(fold, h0) ? hintLonger(fold, h0) : fold + ' ' + h0) : h0;
   /* a Consiglio and the hint: once if they say the same (showTipHint) */
-  if (fb){ if (fold || (again && strong)) _showTipHint(fb, fold ? h : strong); else _showHint(fb, 'Consiglio'); return; }
+  /* (the help due, csHelp, and no hint said yet with this beat's feedback: the feedback and the hint together, once if they say the same) */
+  if (fb){ if (fold || (again && strong)) _showTipHint(fb, fold ? h : strong); else if (s.en && csHelp(C) && h) _showTipHint(fb, h); else _showHint(fb, 'Consiglio'); return; }
   if (!mild && !(again && strong)){ hintEl.hidden = true; return; }
   _showHint(h, 'Suggerimento');
 }
@@ -9170,7 +9188,8 @@ function csAfterTurn(n, out){
   if (R.idle || R.repeat){ csHint(null); return true; }
   if (!R.ok){
     if (R.progress){ const P = R.parts, nm = P.names; enqueue(() => { if (convo && convo.sc === C) _showHint(`Got it: <b>${esc(csCap(P.echo))}</b>.${nm ? ' Still to say: ' + P.missing.map(i => esc(fill(nm[i] || ''))).filter(Boolean).join(' and ') + '.' : ' Now the rest.'}`, 'Consiglio'); }); save(); return true; }
-    C.miss = (C.miss || 0) + 1; if (C.miss >= 2) csReveal(); enqueue(() => { csHint(R.fb, R.again); csTilesOffer(C); }); save(); return true; }
+    C.miss = (C.miss || 0) + 1; if (C.miss >= 2) csReveal(); if ((R.kind === 'wrong' && R.fb) || R.again) C.help = true;      // (an error a rule names, the same reply twice: the help from now on)
+    enqueue(() => { csHint(R.fb, R.again); csTilesOffer(C); }); save(); return true; }
   /* right: what it changes, then on */
   const s = C.beat;
   if (s.then) try { s.then(R.kind === 'filled' ? csModelKeys(s) : R.kind === 'parts' ? R.parts.keys : R.K); } catch(e){ console.error(e); }
@@ -9211,7 +9230,9 @@ function csBank(npc, groups){
 }
 function csHintFor(n){
   const C = convo && convo.sc; if (!C || !C.beat) return null;
-  const s = C.beat, hv = x => typeof x === 'function' ? x() : x; return s.hint ? { h:fill(hv(s.hint)), strong:s.strong ? fill(hv(s.strong)) : null, step:C.name + ':' + (C.opt ? C.opt.id : C.i) } : null;
+  const s = C.beat, hv = x => typeof x === 'function' ? x() : x, step = C.name + ':' + (C.opt ? C.opt.id : C.i);
+  if (!csHelp(C)) return { h:'', strong:null, step };      // (no help yet: csHelp)
+  return s.hint ? { h:fill(hv(s.hint)), strong:s.strong ? fill(hv(s.strong)) : null, step } : null;
 }
 
 /* ---------- a typed Say it (level 4): the words typed → the script's keys, then the same judge as the tiles ---------- */
@@ -9424,7 +9445,8 @@ dbgField('script', () => { const C = convo && convo.sc; return C ? { id:C.spec.i
     want:C.board.fill ? { ...C.board.fill.want } : null, have:C.board.fill ? boardContents(C.board.fill.bag) : null, pickup:C.board.pickup ? [].concat(C.board.pickup.thing) : null,
     miss:C.bmiss ? { ...C.bmiss.n, all:C.bmiss.all } : {} } : null,
   press:C.press ? C.press.press.buttons.filter(x => !(csRec(C.spec).picked[C.press.id] || []).includes(x.id)).map(x => x.id) : null,
-  pieces:C.beat ? C.beat._pieces.slice() : null, typed:C.beat ? csTypedBeat(C, C.beat) : false, lastTyped:C.lastTyped || null, miss:C.miss || 0 } : null; });
+  pieces:C.beat ? C.beat._pieces.slice() : null, typed:C.beat ? csTypedBeat(C, C.beat) : false, lastTyped:C.lastTyped || null, miss:C.miss || 0, help:csHelp(C),
+  hintShown:hintEl.hidden ? null : hintEl.textContent } : null; });
 window.__csTyped = (id, text) => { const sp = CONVO_SCRIPTS[id]; return sp ? csTyped(sp, text, null) : null; };
 window.__scriptRule3 = (id, words, o) => csRule3(CONVO_SCRIPTS[id], words, o);
 /* tests: a Say it beat judged without the dialog (tests/venezia/answers.js): the beat by its id ('convo.i', or 'convo.i.option'), turns typed
@@ -9904,11 +9926,35 @@ function dictSectionHTML(sec){
     ? `<div class="entry"><button class="play" data-say="${numWord(e.num)}" aria-label="Play ${numWord(e.num)}">${SPK}</button>
         <div><div class="w"><span class="d">${e.num}</span> · ${numWord(e.num)}</div><div class="g">${NUM_EN[e.num]}</div></div></div>`
     : `<div class="entry"><button class="play" data-say="${esc(e.say || e.w)}" aria-label="Play ${esc(e.w)}">${SPK}</button>
-        <div><div class="w">${esc(e.w)}</div><div class="g">${esc(e.en)}</div></div><span class="uses" title="Times you used this correctly">${uses(e.key)}</span></div>`;
+        <div${e.from && e.from.length ? ` title="Also in: ${esc(e.from.join(' · '))}"` : ''}><div class="w">${esc(e.w)}</div><div class="g">${esc(e.en)}</div></div><span class="uses" title="Times you used this correctly">${uses(e.key)}</span></div>`;
   return `<h3>${sec.title}</h3>` + (sec.blocks || []).map(b => (b.note ? `<p class="note">${b.note}</p>` : '') + `<div class="${b.cls || 'dict'}">${b.entries.map(entry).join('')}</div>`).join('')
     + (sec.empty ? `<div class="empty">${sec.empty}</div>` : '');
 }
+/* the dictionary as shown: one entry per Italian word or phrase (the designer's playtest of 28 Nov: "Arrivederci is in there a million times").
+   Merged by studyKey (case, punctuation and accents' apostrophes aside): the first section that teaches it keeps it (its English, with any
+   other English the later ones give, up to three); the sections it also comes from are its tooltip; a block or section left empty goes.
+   dictSections() itself (the data: tests, the next unit's build) is unchanged. */
+function dictShown(){
+  const seen = new Map();
+  return dictSections().map(sec => {
+    const blocks = (sec.blocks || []).map(b => {
+      const entries = [];
+      b.entries.forEach(e => {
+        if (e.num !== undefined){ entries.push(e); return; }
+        const k = studyKey(e.w); if (!k){ entries.push(e); return; }
+        const was = seen.get(k);
+        if (!was){ const c = { ...e, from:[] }; seen.set(k, c); entries.push(c); return; }
+        const t = String(sec.title).replace(/<[^>]+>/g, ''); if (!was.from.includes(t)) was.from.push(t);
+        const ens = String(was.en || '').split(' · ');
+        if (e.en && ens.length < 3 && !ens.some(x => studyKey(x) === studyKey(e.en))) was.en = (was.en ? was.en + ' · ' : '') + e.en;
+      });
+      return { ...b, entries };
+    }).filter(b => b.entries.length);
+    return blocks.length || sec.empty ? { ...sec, blocks } : null;
+  }).filter(Boolean);
+}
 /* the dictionary, as data (tests; the next unit's build) */
+window.__dictShown = () => dictShown().map(sec => ({ title:sec.title, blocks:(sec.blocks || []).map(b => ({ note:b.note || null, entries:b.entries })) }));
 window.__dictData = () => dictSections().map(sec => ({ title:sec.title, blocks:(sec.blocks || []).map(b => ({ note:b.note || null, entries:b.entries })) }));
 /* for the next unit's build (scripts/unit1-words.js, run in Node on this unit's bundle): every word this unit teaches, as its
    dictionary shows them at the end of the unit (the save the unit's UNIT.finishedState() describes; {Me} left for the
@@ -9922,9 +9968,12 @@ window.__unitExport = () => {
 function openDict(){
   if (introOpen) return;
   voicePreload({ dict:true });
-  setTimeout(() => { const i = $('#dictSearch'); if (i) i.oninput = () => filterDict(i.value); }, 0);
+  /* the search field takes the typing at once (the designer's playtest of 28 Nov: "the text you type doesn't appear": the field had no focus, so
+     the letters went nowhere); on a touch screen the field waits for a tap (no keyboard popping up by itself) */
+  setTimeout(() => { const i = $('#dictSearch'); if (!i) return; i.oninput = () => filterDict(i.value);
+    if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) i.focus({ preventScroll:true }); }, 0);
   openModal('');
-  const html = dictSections().map(dictSectionHTML).join('');
+  const html = dictShown().map(dictSectionHTML).join('');
   const people = NPCS.filter(n => S.met[n.id]);
   const ppl = people.length
     ? `<div class="dict people">${people.map(n => `<div class="entry"><div><div class="w">${esc(n.name)}</div><div class="g">${esc(n.where)}</div></div></div>`).join('')}</div>`
@@ -9936,6 +9985,14 @@ function openDict(){
       ${unitHook('dictUsed') !== false ? '<p class="note" style="margin-top:14px">The green counter shows how often you have used a word or phrase correctly.</p>' : ''}</div>`;
 }
 
+/* a letter typed while the dictionary is open and its field has no focus (a click elsewhere on the page) goes into the field, never to the
+   game's keys (E closing the sheet, the tile bank's search behind it) */
+document.addEventListener('keydown', e => {
+  const i = modalOpen && $('#dictSearch'); if (!i || !sheet.contains(i) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target === i){ if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeModal(); } return; }      // (Esc closes the sheet from the field too, as the word check's box does)
+  if (e.target.matches && e.target.matches('input, textarea')) return;
+  if (e.key.length === 1 && e.key !== ' '){ e.stopPropagation(); i.focus({ preventScroll:true }); }      // (the key's own letter then lands in the field)
+}, true);
 /* tests: the words of the typed scripts' model answers (Lessons `from`+) that the OPEN dictionary has no entry for
    (matched on the Italian of each entry, whole words, accents and apostrophes ignored). tests/l08-mi-piace.js */
 window.__dictAudit = (from = 6, to = S.lesson) => {
@@ -11978,7 +12035,7 @@ window.__grammarLint = () => {
 function chapterOf(n){
   if (isTreeKey(n)){ const t = treeOfKey(n); if (!t || !t.study) return null; const s = t.study;     // (a tree node's study page: ui/tree.js)
     return { n, node:t.id, title:t.title, sub:t.en, phrasesTitle:s.phrasesTitle || 'What you say', phrases:s.phrases || [], how:s.how || '', culture:s.culture || '',
-      vocab:s.vocab, exercises:s.exercises || [], doneTitle:'Study page done!', doneGo:'Back to the Albero' }; }
+      vocab:s.vocab, exercises:s.exercises || [], doneTitle:'Study page done!', doneGo:'Done' }; }
   if (!isQuestKey(n)) return LESSONS[n - 1];
   const q = questOfKey(n); if (!q || !q.scheda) return null;
   const s = q.scheda;
@@ -13654,11 +13711,14 @@ function treeStrength(n){
 
 /* ---------- done ---------- */
 /* mark a node done (a lesson's or a quest's end). A locked node is not marked (false); o.quiet: no toast */
+/* the node done last in this session (not saved): the Albero opened next shows the node to play after it (ui/tree.js treeNextOf) */
+const TREE_JUST = { id:null };
 function treeDone(id, o = {}){
   const n = treeNode(id); if (!n) return false;
   if (treeState(n) === 'locked' && !o.force) return false;
   const before = new Set(treeOpenIds()), gateWas = treeGateOpen(n.district), R = treeRec();
   if (!R.done[id]) R.done[id] = Date.now();
+  if (!o.quiet) TREE_JUST.id = id;
   const opened = treeOpenIds().filter(x => !before.has(x)).map(treeNode);
   if (opened.length) R.unseen = true;
   save(); if (typeof fastKnown === 'function') fastKnown();
@@ -13845,10 +13905,37 @@ function handbookPointTo(what, o = {}){
   return true;
 }
 /* the handbook at the Albero (a node's panel open) */
-function openAlbero(id){ if (modalOpen && !sheet.classList.contains('book')) closeModal(); TREEUI.sel = id && treeNode(id) ? id : null; TREEUI.cards = null; if (id && treeNode(id)) TREEUI.district = treeNode(id).district; openHandbook(null, { tab:'albero' }); }
+/* o.plain: no node shown for you (the tests' __debug.treeOpen()); with no id, after a node is done, the next one is shown (treeNextOf) */
+function openAlbero(id, o = {}){ if (id || o.plain) TREE_JUST.id = null; if (modalOpen && !sheet.classList.contains('book')) closeModal(); TREEUI.sel = id && treeNode(id) ? id : null; TREEUI.cards = null; if (id && treeNode(id)) TREEUI.district = treeNode(id).district; openHandbook(null, { tab:'albero' }); }
+
+/* the node to show after node id is done (the designer's playtest of 28 Nov: "it should take you to the tree to show you the next node that you have
+   chosen"): of its open children the lead begun (la tua pista), else the first open one; with none, the district's open node begun first, else its
+   first open node (in the tree's order); else none */
+function treeNextOf(id){
+  const n = treeNode(id); if (!n) return null;
+  const open = L => L.filter(x => treeState(x) === 'open'), pick = L => L.find(x => treeBegun(x.id)) || L[0] || null;
+  const kids = open(treeChildren(id)), D = treeDistrict(n.district);
+  const order = []; if (D){ const walk = x => { order.push(x); treeChildren(x.id).forEach(walk); }; D.nodes.filter(x => !x.parent).forEach(walk); }
+  const k = pick(kids) || pick(open(order));
+  return k ? k.id : null;
+}
+/* a card brought into view (the tree's own scroll sideways, the page's down) */
+function treeScrollTo(id){
+  const b = sheet.querySelector(`[data-al-node="${CSS.escape(id)}"]`); if (!b) return;
+  const wrap = sheet.querySelector('.al-wrap'), body = $('#hbBody');
+  if (wrap && wrap.scrollWidth > wrap.clientWidth + 1){ const w = wrap.getBoundingClientRect(), r = b.getBoundingClientRect(); wrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2); }
+  if (body){ const w = body.getBoundingClientRect(), r = b.getBoundingClientRect(); body.scrollTop += (r.top + r.height / 2) - (w.top + w.height / 2); }
+}
 
 /* ---------- the page ---------- */
 function renderTree(){
+  /* opened afresh (not drawn again while open) after a node was done: the next node shown (its district, the tree scrolled to it, its card ringed:
+     TREEUI.focus; a tap opens its panel); any panel left open from before closed */
+  const fresh = !sheet.querySelector('.al-body');
+  if (fresh){ TREEUI.focus = null;
+    if (TREE_JUST.id && (TREEUI.tutor === null || TREEUI.tutor === undefined)){      // (not over the tutorial's first time)
+      const nx = treeNextOf(TREE_JUST.id); if (nx){ TREEUI.focus = nx; TREEUI.sel = null; TREEUI.cards = null; TREEUI.district = treeNode(nx).district; } }
+    TREE_JUST.id = null; }
   const R = treePeek();
   if (R && (R.unseen || R.point)){ delete R.unseen; delete R.point; save(); }
   const D = treeCurDistrict(); if (!D){ hbTab = 'lesson'; renderHandbook(); return; }
@@ -13880,7 +13967,8 @@ function renderTree(){
     </div>
     <div class="al-panel-wrap" id="treePanelWrap" ${TREEUI.sel ? '' : 'hidden'}><div class="al-backdrop" data-al-close></div><section class="al-panel" id="treePanel" role="dialog" aria-label="Node"></section></div>`;
   treeGateLine(); treeCenter();
-  if (TREEUI.sel) renderTreePanel();
+  if (TREEUI.sel){ renderTreePanel(); if (fresh) treeScrollTo(TREEUI.sel); }
+  else if (TREEUI.focus && fresh) treeScrollTo(TREEUI.focus);
   hbAfterRender();
 }
 /* a tree wider than the page: scrolled so its core nodes (the top row) are in the middle */
@@ -13927,7 +14015,7 @@ const treeWordsLabel = n => { const k = treeWordCount(n); return n.soon && !k ? 
 function treeCard(n){
   const st = treeState(n), sel = TREEUI.sel === n.id;
   const lv = n.lesson || n.lessonNo ? `Lezione ${n.lesson || n.lessonNo}` : `Livello ${n.depth}`;      // (lessonNo: a core node whose lesson isn't built yet)
-  return `<button class="tn tn-${st}${sel ? ' sel' : ''}${n.depth <= TREE_GATE_DEPTH ? ' gate' : ''}" data-al-node="${esc(n.id)}" aria-label="${esc(n.title)}: ${TREE_STATE_IT[st]}">
+  return `<button class="tn tn-${st}${sel ? ' sel' : ''}${TREEUI.focus === n.id ? ' next' : ''}${n.depth <= TREE_GATE_DEPTH ? ' gate' : ''}" data-al-node="${esc(n.id)}" aria-label="${esc(n.title)}: ${TREE_STATE_IT[st]}">
       <span class="tn-top"><span class="tn-lv">${lv}</span><span class="tn-st">${st === 'done' ? '✓ ' : st === 'locked' ? TREE_LOCK : ''}${TREE_STATE_IT[st]}</span></span>
       <span class="tn-t">${esc(n.title)}</span>
       <span class="tn-en">${esc(n.en)}</span>
@@ -13941,7 +14029,7 @@ function treeCard(n){
 const treeForkN = n => n && n.parent ? treeChildren(n.parent).length : 0;
 const treeOtherName = n => treeForkN(n) > 2 ? "Un'altra pista" : "L'altra pista";
 const treeLeadTag = n => { const L = treeLeadOf(n); return !L ? '' : L === 'mine' ? '<span class="tn-lead mine">La tua pista</span>' : `<span class="tn-lead other">${treeOtherName(n)}</span>`; };
-/* a node's handbook entry: its words (the Vocabolario) and how they are used (node.howto), folded */
+/* a node's handbook entry: its words (the Vocabolario) and how they are used (node.howto), folded (the study page's Studia tab, under the Vocabolario) */
 function treeHowtoHTML(n){
   const W = n.words || [], H = n.howto;
   if (!W.length && !H) return '';
@@ -13951,7 +14039,10 @@ function treeHowtoHTML(n){
     </details>`;
 }
 
-/* ---------- a node's panel ---------- */
+/* ---------- a node's panel ----------
+   (the designer's playtest of 28 Nov: "the nodes have too much text". Only the state, the name, the description, the number of new words and the
+   buttons; where to go is the map's (Show it on the map), the words and how to use them the study page's (its Studia tab) and the handbook's notes;
+   a locked node says in one line what opens it; a done node's flashcards wait behind their button) */
 function renderTreePanel(){
   const el = $('#treePanel'), wrap = $('#treePanelWrap'), n = treeNode(TREEUI.sel);
   if (!el || !wrap) return;
@@ -13959,38 +14050,33 @@ function renderTreePanel(){
   if (!n){ wrap.hidden = true; return; }
   const b = sheet.querySelector(`[data-al-node="${CSS.escape(n.id)}"]`); if (b) b.classList.add('sel');
   wrap.hidden = false;
-  const st = treeState(n), k = treeWordCount(n), s = treeStrength(n);
+  const st = treeState(n), k = treeWordCount(n), L = st === 'open' ? treeLeadOf(n) : null;
   const head = `<button class="x tp-x" data-al-close aria-label="Close">×</button>
-    <p class="kicker">${n.lesson || n.lessonNo ? `Lezione ${n.lesson || n.lessonNo} · ` : ''}Livello ${n.depth} · ${TREE_STATE_IT[st]}${n.placeholder ? ' · placeholder' : ''}</p>
+    <p class="kicker">${st === 'done' ? '✓ ' : st === 'locked' ? TREE_LOCK + ' ' : ''}${TREE_STATE_IT[st]}${L === 'mine' ? ' · La tua pista' : L === 'other' ? ' · ' + treeOtherName(n) : ''}${n.placeholder ? ' · placeholder' : ''}</p>
     <h3 class="tp-t">${esc(n.title)}</h3><p class="sub">${esc(n.en)}</p>`;
-  const who = `<p class="tp-who">${TREE_PIN}<span><b>${esc(n.person.name)}</b> · ${esc(n.place.name)}</span></p>`;
-  const fromLesson = n.lesson && LESSONS[n.lesson - 1] && hasVocabCheck(n.lesson);
-  const words = `<p class="tp-words">${k ? `<b>${k}</b> ${fromLesson ? 'words in its Vocabolario' : 'new words'}` : 'Its words: coming soon'}${s ? ` · ${s.from === 'practice' ? `strength <b>${Math.round(s.v * 100)}%</b>` : `<b>${s.seen}/${s.total}</b> seen`} ${treeMeter(n, 'big')}` : ''}</p>`;
+  const words = `<p class="tp-words">${k ? `<b>${k}</b> new words` : 'Its words: coming soon'}</p>`;
+  const back = '<button class="btn" data-al-close>Back</button>';
   let body = '';
   if (st === 'open'){
-    body = `<h4>Dove andare · where to go</h4>${who}
-      ${n.where ? `<p>${n.where}</p>` : ''}
-      ${n.soon ? `<p class="tp-soon"><b>Coming soon.</b> ${n.soon === true ? 'This task is still being written: its person is not there yet.' : n.soon}</p>` : ''}
-      ${treeLeadOf(n) === 'other' ? (treeForkN(n) > 2 ? `<p class="tp-lead"><b>${treeOtherName(n)}</b>: one of the ${treeForkN(n)} leads, not the one you took first. It stays open: play it whenever you like, each tells its own part of the story.</p>`
-        : '<p class="tp-lead"><b>L\'altra pista</b>: the lead you didn\'t take first. It stays open: play it whenever you like, it tells the rest of the story.</p>') : ''}
-      ${words}
-      ${treeHowtoHTML(n)}
-      ${treeStudyRow(n)}
-      <div class="cta">${n.study && !treeStudyDone(n.id) ? `<button class="btn primary" data-al-study="${esc(n.id)}">📖 Studia · the words first</button><button class="btn" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>`
-        : `<button class="btn primary" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>${n.study ? `<button class="btn" data-al-study="${esc(n.id)}">📖 Studia</button>` : ''}`}<button class="btn" data-al-close>Back to the Albero</button></div>`;
+    const study = n.study && !treeStudyDone(n.id);
+    body = `${words}${n.soon ? '<p class="tp-soon"><b>Coming soon.</b></p>' : ''}
+      <div class="cta">${study ? `<button class="btn primary" data-al-study="${esc(n.id)}">📖 Studia</button><button class="btn" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>`
+        : `<button class="btn primary" data-al-map="${esc(n.id)}">${TREE_PIN}Show it on the map</button>${n.study ? `<button class="btn" data-al-study="${esc(n.id)}">📖 Studia</button>` : ''}`}${back}</div>`;
     TREEUI.panel = { id:n.id, state:st, kind:'where' };
   } else if (st === 'locked'){
     const why = treeLockedBy(n);
-    const line = why.kind === 'parent' ? `Opens when you finish <b><i>${esc(why.node.title)}</i></b>, the node above it (Livello ${why.node.depth}).`
+    const line = why.kind === 'parent' ? `Opens when you finish <b><i>${esc(why.node.title)}</i></b>.`
       : why.kind === 'continues' ? `Part 2: opens once you have done <b><i>${esc(why.node.title)}</i></b>${treeDistrict(why.node.district) ? ` (${esc(treeDistrict(why.node.district).title)})` : ''}.`
       : why.kind === 'needs' ? why.line
-      : why.kind === 'lesson' ? `Opens with <b>Lezione ${why.n}${LESSONS[why.n - 1] ? ` · <i>${esc(LESSONS[why.n - 1].title)}</i>` : ''}</b>${why.n > 1 ? `, after Lezione ${why.n - 1}` : ''}.`
-      : `Opens at the gate of ${why.district ? `<b>${esc(why.district.title)}</b>` : 'the district before'}: levels 1 and 2 done there.`;
+      : why.kind === 'lesson' ? `Opens with <b>Lezione ${why.n}${LESSONS[why.n - 1] ? ` · <i>${esc(LESSONS[why.n - 1].title)}</i>` : ''}</b>.`
+      : `Opens at the gate of ${why.district ? `<b>${esc(why.district.title)}</b>` : 'the district before'}.`;
     const go = why.node ? `<button class="btn primary" data-al-go="${esc(why.node.id)}">Go to <i>${esc(why.node.title)}</i></button>` : '';
-    body = `<h4>${TREE_LOCK} Chiuso · locked</h4><p class="tp-why">${line}</p>${who}${words}<div class="cta">${go}<button class="btn" data-al-close>Back to the Albero</button></div>`;
+    body = `<p class="tp-why">${line}</p>${words}<div class="cta">${go}${back}</div>`;
     TREEUI.panel = { id:n.id, state:st, kind:'locked', by:why.node ? why.node.id : why.kind };
   } else {
-    body = `${words}${treeCardsHTML(n)}${n.study ? `<div class="cta"><button class="btn" data-al-study="${esc(n.id)}">📖 Studia · the study page again</button></div>` : ''}${treeHowtoHTML(n)}${who}`;
+    const cards = TREEUI.cards && TREEUI.cards.id === n.id;
+    body = cards ? treeCardsHTML(n) : words;
+    body += `<div class="cta">${!cards && treeWords(n).length ? `<button class="btn primary" data-al-card="open">Ripassa · flashcards</button>` : ''}${n.study ? `<button class="btn" data-al-study="${esc(n.id)}">📖 Studia</button>` : ''}${back}</div>`;
     TREEUI.panel = { id:n.id, state:st, kind:'cards' };
   }
   el.innerHTML = head + designerNodeHTML(n) + body;
@@ -14016,6 +14102,7 @@ function treeCardsHTML(n){
     </div>`;
 }
 function treeCardAct(a){
+  if (a === 'open'){ const m = treeNode(TREEUI.sel); if (!m) return; TREEUI.cards = { id:m.id, i:0, flipped:false, knew:0, done:false }; renderTreePanel(); return; }
   const n = treeNode(TREEUI.sel), C = TREEUI.cards; if (!n || !C) return;
   const W = treeWords(n), w = W[C.i];
   if (a === 'flip'){ C.flipped = !C.flipped; const R = treeRec(); R.seen[n.id] = Math.max(R.seen[n.id] || 0, C.i + 1); save(); if (!C.flipped) speak(vcSay(w)); }
@@ -14063,7 +14150,7 @@ sheet.addEventListener('click', e => {
   if (e.target.closest('[data-say]')) return;                       // a play button (ui/handbook.js speaks it)
   const dist = e.target.closest('[data-al-district]'); if (dist && !dist.disabled){ TREEUI.district = +dist.dataset.alDistrict; TREEUI.sel = null; renderTree(); return; }
   const card = e.target.closest('[data-al-card]'); if (card && !card.disabled){ treeCardAct(card.dataset.alCard); return; }
-  const node = e.target.closest('[data-al-node]'); if (node){ TREEUI.sel = node.dataset.alNode; TREEUI.cards = null; renderTreePanel(); return; }
+  const node = e.target.closest('[data-al-node]'); if (node){ TREEUI.sel = node.dataset.alNode; TREEUI.cards = null; if (TREEUI.focus){ TREEUI.focus = null; sheet.querySelectorAll('.tn.next').forEach(b => b.classList.remove('next')); } renderTreePanel(); return; }
   const go = e.target.closest('[data-al-go]'); if (go){ TREEUI.sel = go.dataset.alGo; TREEUI.cards = null; renderTreePanel(); return; }
   const map = e.target.closest('[data-al-map]'); if (map){ treeShowOnMap(map.dataset.alMap); return; }
   const st = e.target.closest('[data-al-study]'); if (st){ openTreeStudy(st.dataset.alStudy); return; }
@@ -14087,7 +14174,8 @@ function treeDbg(){
   return { shown:treeShown(), districts:TREE.map(D => ({ id:D.id, title:D.title, open:treeDistrictOpen(D.id), gate:treeGate(D.id) })), nodes,
     gate:Object.fromEntries(TREE.map(D => [D.id, treeGateOpen(D.id)])),
     save:{ done:Object.keys(R.done || {}), seen:{ ...(R.seen || {}) }, unseen:!!R.unseen, point:R.point ? R.point.what : null, begun:Object.keys(R.begun || {}), lead:{ ...(R.lead || {}) } },
-    page:{ open, list:treeListMode(), district:open ? TREEUI.district : null, sel:open ? TREEUI.sel : null, panel:open && TREEUI.sel && TREEUI.panel && TREEUI.panel.id === TREEUI.sel ? { ...TREEUI.panel } : null,
+    next:TREE_JUST.id ? treeNextOf(TREE_JUST.id) : null,
+    page:{ open, list:treeListMode(), district:open ? TREEUI.district : null, sel:open ? TREEUI.sel : null, focus:open ? TREEUI.focus || null : null, panel:open && TREEUI.sel && TREEUI.panel && TREEUI.panel.id === TREEUI.sel ? { ...TREEUI.panel } : null,
       cards:open && TREEUI.cards ? { ...TREEUI.cards } : null, point:!!sheet.querySelector('.hb-al-btn.hb-point') },
     tutor:{ seen:!!(R.tutor && R.tutor.done), on:TREEUI.tutor !== null && TREEUI.tutor !== undefined, step:TREEUI.tutor, hud:!!document.querySelector('.al-coach-hud') },
     studyPage:TSTUDY.id && modalOpen && sheet.classList.contains('tstudy') ? { id:TSTUDY.id, tab:TSTUDY.tab } : null,
@@ -14108,9 +14196,9 @@ Object.assign(window.__debug, {
     path.forEach(n => treeDone(n.id, { quiet:n.id !== id, force:true }));
     return true;
   },
-  treeReset(){ delete S.tree; TREEUI.sel = null; TREEUI.cards = null; save(); renderHUD(); treeRefresh(); },
+  treeReset(){ delete S.tree; TREE_JUST.id = null; TREEUI.sel = null; TREEUI.cards = null; save(); renderHUD(); treeRefresh(); },
   treePoint(line){ if (!modalOpen) openHandbook(); return handbookPointTo('albero', line ? { line } : {}); },
-  treeOpen(id){ openAlbero(id || null); return !!(modalOpen && hbTab === 'albero'); },
+  treeOpen(id){ openAlbero(id || null, { plain:true }); return !!(modalOpen && hbTab === 'albero'); },
   treeAddDistrict(d, at){ TREE.push(d); if (at !== undefined && at >= 0 && at < TREE.length - 1) TREE.splice(at, 0, TREE.pop()); return treeLint(); },
   /* the Albero's tutorial: start it as the first time (true), or mark it seen (false: the HUD's line gone) */
   treeTutor(on = true){ if (on){ const R = treeRec(); delete R.tutor; return treeTutorStart(); } return treeTutorSeen(); },
@@ -14122,12 +14210,6 @@ Object.assign(window.__debug, {
    (the handbook's practice formats). Open any time from the Albero (the node's panel: 📖 Studia), before or after its story. The key 't:<id>'. */
 const TSTUDY = { id:null, tab:'studia' };
 const treeStudyOpen = () => modalOpen && sheet.classList.contains('tstudy');
-function treeStudyRow(n){
-  if (!n.study) return '';
-  const r = treeStudyPeek(n.id) || {}, done = treeStudyDone(n.id);
-  return `<p class="tp-study${done ? ' done' : ''}"><b>${done ? '✓ Studiato' : 'Prima: studia'}</b> · ${done ? 'the study page is done: the story can start.' : `the study page shows and practises the node's words${n.studyFirst ? ', and the story starts once it is done' : ''}.`}
-    <span class="tp-study-steps"><i class="${r.words ? 'on' : ''}">Words${r.words ? ' ✓' : ''}</i><i class="${r.practice ? 'on' : ''}">Practice${r.practice ? ' ✓' : ''}</i>${n.study.numbers ? `<i class="${r.numbers ? 'on' : ''}">Numeri${r.numbers ? ' ✓' : ''}</i>` : ''}</span></p>`;
-}
 function openTreeStudy(id, tab){
   const n = treeNode(id); if (!n || !n.study || introOpen) return false;
   TSTUDY.id = id; TSTUDY.tab = tab || 'studia';
@@ -14172,9 +14254,10 @@ function renderTreeStudy(){
       ${(St.sections || []).map(x => `<section class="ts-sec" id="ts-${esc(x.id || '')}"><h3>${esc(x.title)}</h3>${x.html}</section>`).join('')}
       ${(L.phrases || []).length ? `<h3>${esc(L.phrasesTitle)}</h3><div class="phrases">${L.phrases.map(card).join('')}</div>` : ''}
       <section id="hb-vocab">${renderVocabSection(L)}</section>
+      ${n.howto ? treeHowtoHTML(n) : ''}
       <div class="cta">${locked ? `<button class="btn primary" data-tab="words">Learn the words · ${words}</button>`
         : !pDone ? `<button class="btn primary" data-tab="practice">Start the practice · ${L.exercises.length} questions</button>`
-        : St.numbers && !nDone ? `<button class="btn primary" data-tab="numeri">The numbers · ${esc(St.numbers.title || 'Numeri')}</button>` : '<button class="btn primary" data-close>Back to the game</button>'}</div>`;
+        : St.numbers && !nDone ? `<button class="btn primary" data-tab="numeri">The numbers · ${esc(St.numbers.title || 'Numeri')}</button>` : '<button class="btn primary" data-close>Done</button>'}</div>`;
   }
 }
 /* the handbook's modal click handler asks this (ui/handbook.js) */
@@ -14267,7 +14350,7 @@ function treeComplete(id, o = {}){
     sections:[...(pills ? [{ title:'New in your tile bank: the Frasi fatte', html:`<div class="tc-tiles">${pills}</div><p class="note">They are in every conversation's bank from now on.</p>` }] : []),
       { title:`Your words: ${W.length}`, html:`<div class="tc-words">${words}</div><p class="note">They are flashcards on the Albero now (tap the node), and in your dictionary.</p>` },
       ...(kids.length ? [{ title:'Now open on the Albero', html:`<div class="tc-nodes">${opened}</div>` }] : [])],
-    stats:o.stats, next:{ html:`<b>L'Albero.</b> Choose your next node: the lead you picked, or ${kids.length > 2 ? 'another one' : 'the other one'}.`, go:{ label:'Open the Albero', fn:() => { closeModal(); openAlbero(id); } } },
+    stats:o.stats, next:{ html:`<b>L'Albero.</b> Choose your next node: the lead you picked, or ${kids.length > 2 ? 'another one' : 'the other one'}.`, go:{ label:'Open the Albero', fn:() => { closeModal(); TREE_JUST.id = id; openAlbero(); } } },
     onClose:o.onClose });
   CARD = { kind:'complete', title:`${n.title}: fatto!`, node:id };
   return true;
