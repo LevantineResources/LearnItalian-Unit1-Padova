@@ -15620,14 +15620,16 @@ function v1AfterArrival(){
 }
 
 /* ---------- the walk: the gondolier's way, and a corridor round it ---------- */
-/* the way, in world px (from the San Marco stop to the hotel's door), with the corridor's half widths: the Riva wide, the calle narrow,
-   the campo wide. Checked against the lanes (tests/venezia/l1-nudge.js prints __debug.route('stop-sanmarco', 'hotel')). */
+/* the way, in world px (from the San Marco stop to the hotel's door), with the corridor's half widths: the Riva wide, the calle as
+   wide as its mouths (7 m from its line: each end of Calle del Vin opens to 8 m, out to 6 m east of the line, so a player who turns in
+   on its right-hand side is on the way; the Riva past it is still out 7 m beyond its line, as before), the campo wide. Checked against
+   the lanes (tests/venezia/l1-nudge.js prints __debug.route('stop-sanmarco', 'hotel'), and walks up the calle's right-hand side). */
 function v1WalkPts(){
   const st = VZ.stops.find(q => q.id === 'sanmarco'), pg = vzPaglia(), d = VZ.doors.find(q => q.id === 'hotel'), M = VZ_M;
   const calle = VZ.lanes.filter(L => L.street === 'CALLE DEL VIN').sort((a, b) => b.pts.length - a.pts.length)[0];
   const cx = calle ? calle.pts.reduce((a, p) => a + p[0], 0) / calle.pts.length : d.x + 2.5 * M, cy0 = calle ? Math.max(...calle.pts.map(p => p[1])) : pg.y + pg.h / 2;
   const rivaY = Math.round(st.gang.y - 3.5 * M), mid = Math.round(pg.y + pg.h / 2);
-  return [[st.x + st.w / 2, st.y + st.h / 2, 4.5 * M], [st.x + st.w / 2, rivaY, 7 * M], [pg.x + pg.w / 2, mid, 7 * M], [cx, mid, 4 * M], [cx, cy0 - 6 * M, 4 * M], [cx, d.y + 9 * M, 11 * M], [d.x, d.y + 1.5 * M, 8 * M]];
+  return [[st.x + st.w / 2, st.y + st.h / 2, 4.5 * M], [st.x + st.w / 2, rivaY, 7 * M], [pg.x + pg.w / 2, mid, 7 * M], [cx, mid, 7 * M], [cx, cy0 - 6 * M, 7 * M], [cx, d.y + 9 * M, 11 * M], [d.x, d.y + 1.5 * M, 8 * M]];
 }
 function v1WalkOn(){
   routeGuard({ pts:v1WalkPts(), scenes:V1_WALK_SCENES, every:8, grace:0.35, onLeave:() => v1Nudge(), onBack:() => {} });
@@ -28185,6 +28187,7 @@ const D2A_HOOKS = {
   talk(npc){
     if (!npc || !convo) return undefined;
     if (npc.id === 'nives' && d2aSP() && d2aLive('d2-a2')) return d2aNives(npc);
+    if (npc.id === 'bepi' || npc.id === 'toni') d2aBacaroState();
     if (d2aEnd('busy')){ const r = d2aEnd('talk', npc); if (r) return r; }
     for (const f of d2aAll()) if (f.talk && (f.people || []).includes(npc.id)){ const r = f.talk(npc); if (r) return r; }
     { const r = d2aEnd('talk', npc); if (r) return r; }
@@ -28236,6 +28239,16 @@ function d2aNodeHooks(id, more){ const f = () => D2A_FLOW[id]; return Object.ass
 /* a completion screen's tiles: the node's set phrases */
 const d2aTiles = list => list.map(p => p.label);
 window.__d2aEval = src => eval(src);      // (the builder's probe: the bundle's scope; tests use it sparingly)
+/* where the story puts people in the farm kitchen (m; tree/d2-a/places.js's room, 12 × 8 m since the playtest of 28 Nov: A4a's flow, the party's Sunday) */
+const D2A_CUCINA = { nives:[5.45, 1.5], rosanna:[8.6, 3.4], mattia:[1.8, 1.4], bepi:[6.9, 1.6] };      // (the bottom of the room, from the door, left free: a walk to everyone)
+/* the bacaro's people after a skip (the playtest of 28 Nov, the Lesson test drive of A3b / A4b: Lesson 4's skip marks District 1's nodes done in the
+   Albero but leaves A2's own story at its start, so Bepi still asked for the bet, "Le date"): District 1's A2 done in the tree, its story put at its
+   end too (A2's designer markDone: the end state of the bet), before anyone at the bacaro is asked */
+function d2aBacaroState(){
+  if (typeof a2Step !== 'function' || typeof A2_HOOKS === 'undefined' || !A2_HOOKS.markDone) return;
+  const n = treeNode('a2'); if (!n || !treeIsDone(n) || a2Step() === 'fatto') return;
+  try { A2_HOOKS.markDone(); } catch (e){ console.error(e); }
+}
 
 /* ===== units/venezia/tree/d2-a/debug.js ===== */
 /* District 2 · branch A: tests and the builder (logic phase, after branch.js: the nodes' consts are read only when called).
@@ -29224,6 +29237,9 @@ const D2A4A_BOARD = [
 const D2A4A_TILES = {
   ee:{ label:'È', en:'it is', cl:true }, eeT:{ label:'è', en:'is' }, bellissima:{ label:'bellissima', en:'beautiful (feminine)' }, labarca:{ label:'la barca', en:'the boat' }, disuopadre:{ label:'di suo padre', en:'your father’s (Lei)' },
   dituopadre:{ label:'di tuo padre', en:'your father’s (a friend)' }, sichiama:{ label:'si chiama', en:'is called' }, gigia:{ label:'Gigia', en:'Gigia (the boat’s name)', keep:true },
+  /* the introductions (the playtest of 28 Nov: you introduce yourself to each of them; Rosanna and nonna Bruna Lei, Mattia tu) */
+  sono:{ label:'sono', en:'I am' }, me:{ label:'{Me}', words:'{Me}', en:'your name', keep:true }, piacere:{ label:'Piacere', en:'nice to meet you', ex:true },
+  michiamo:{ label:'Mi chiamo', en:'my name is', cl:true }, mattia:{ label:'Mattia', en:'Mattia', keep:true }, berto:{ label:'Berto', en:'Berto', keep:true },
   grazie:{ label:'Grazie', en:'thank you', cl:true, ex:true }, per:{ label:'per', en:'for' }, linvito:{ label:'l’invito', en:'the invitation' }, ilpranzo:{ label:'il pranzo', en:'the lunch' }, prego:{ label:'Prego', en:'you’re welcome', cl:true },
   /* the recipe, to Mattia (tu) */
   prima:{ label:'Prima', en:'first', cl:true }, poi:{ label:'Poi', en:'then', cl:true }, tagli:{ label:'tagli', en:'you cut (a friend)' }, taglia:{ label:'taglia', en:'you cut (Lei); he / she cuts' },
@@ -29248,6 +29264,7 @@ const D2A4A_TILES = {
 };
 const D2A4A_SCRIPT = convoScript({
   id:'d2a4a', level:4, label:'In cucina', tiles:D2A4A_TILES, typed:true, listen:true,
+  alias:{ 'mi chiamo':['michiamo', 'me'] },          // (the Frasi fatte's Mi chiamo {Me}, typed: the same as the two tiles)
   rec:() => d2aRec(D2A4A_ID).sc,
   huh:{ it:'Come?', en:'Sorry?' },
   convos:{
@@ -29268,11 +29285,30 @@ const D2A4A_SCRIPT = convoScript({
     /* ---------- Scene 2 · the farm kitchen (nonna Bruna: the "hear it" half) and Scene 3 · Mattia cooks (the "repeat it" half) ---------- */
     cucina:{ npc:'d2a-rosanna', label:'La cucina', beats:[
       { say:[D2A4AR('Benvenuti! Lei è {Me}? Nives mi ha detto tutto: la spesa, il banco… Grazie!', 'Welcome! You’re {Me}? Nives told me everything: the shopping, the stall… Thank you!', { Benvenuti:'welcome', 'mi ha detto tutto':'told me everything' })] },
+      { sayit:{ en:'Yes, I’m {Me}. Nice to meet you!', answer:'si , sono me , piacere', parts:'commas', also:['sono me , piacere', 'si , sono me', 'si , michiamo me , piacere', 'michiamo me , piacere', 'sono me'],
+        pieces:'si sono michiamo me piacere ciao',
+        fill:D2A4AR('Lei è {Me}! Piacere!', 'You’re {Me}! Nice to meet you!'),
+        reply:[D2A4AR('Piacere mio!', 'The pleasure’s mine!', { 'Piacere mio':'the pleasure is mine' })],
+        hint:'She asks whether you are {Me}: say yes, that’s you, and that you’re pleased to meet her.', strong:'<b>Sì</b>, <b>sono</b> + your name. <b>Piacere</b>!' } },
       { sayit:{ en:'Thank you for inviting me!', answer:'grazie per linvito', also:['grazie'], pieces:'grazie per linvito ilpranzo prego',
         wrong:[{ has:'prego', not:'grazie', reply:D2A4AR('Prego? No, no: grazie a Lei!', 'You’re welcome? No, no: thank you!'), fb:'She thanked you: thank her for the invitation.' }],
         fill:D2A4AR('Prego, prego!', 'You’re welcome!'),
         reply:[D2A4AR('Prego, prego!', 'You’re welcome!')],
         hint:'Thank her for the invitation.', strong:'<b>Grazie per</b> + the invitation.' } },
+      { say:[D2A4AR('Questa è la mia mamma, nonna Bruna. E questo è Mattia, mio figlio: ha quindici anni.', 'This is my mum, nonna Bruna. And this is Mattia, my son: he’s fifteen.',
+          { 'la mia mamma':'my mum', 'mio figlio':'my son', 'ha quindici anni':'he’s fifteen' })] },
+      { sayit:{ en:'Good morning, signora Bruna! Nice to meet you: I’m {Me}.', answer:'buongiorno signora? bruna? , piacere? , sono|michiamo me', parts:'commas',
+        pieces:'buongiorno ciao signora bruna piacere sono michiamo me',
+        wrong:[{ has:'ciao', near:true, echo:D2A4AB('Buongiorno, buongiorno!', 'Good morning, good morning!'), fb:'Nonna Bruna is <i>Lei</i> (eighty-eight, and you have only just met): <b>Buongiorno, signora</b>, not <i>ciao</i>.' }],
+        fill:D2A4AB('Buongiorno! Lei è {Me}, vero? Piacere!', 'Good morning! You’re {Me}, aren’t you? Nice to meet you!'),
+        reply:[D2A4AB('Piacere mio, {Me}!', 'The pleasure’s mine, {Me}!')],
+        hint:'Greet nonna Bruna (Lei: she’s eighty-eight, and you’ve only just met), say you’re pleased to meet her, and tell her your name.', strong:'<b>Buongiorno</b>, <b>signora Bruna</b>! <b>Piacere</b>, <b>sono</b> + your name.' } },
+      { sayit:{ en:'Hi, Mattia! My name is {Me}.', answer:'ciao mattia? michiamo|sono me', also:['ciao mattia? io sono me'],      // (no comma parts: a Ciao alone is not half of it)
+        pieces:'ciao buongiorno mattia michiamo sono me piacere',
+        wrong:[{ has:'buongiorno', near:true, echo:D2A4AM('Buongiorno?! Ciao, ciao!', 'Good morning?! Hi, hi!'), fb:'Mattia is fifteen: <i>tu</i>, <b>Ciao</b>.' }],
+        fill:D2A4AM('Ciao! Tu sei {Me}, vero?', 'Hi! You’re {Me}, right?'),
+        reply:[D2A4AM('Ciao, {Me}! Piacere!', 'Hi, {Me}! Nice to meet you!')],
+        hint:'Now Mattia (fifteen: tu): say hi, and tell him your name.', strong:'<b>Ciao</b>, <b>Mattia</b>! <b>Mi chiamo</b> + your name.' } },
       { wait:true, say:[D2A4AR('Ma abbiamo un problema. La torta di zucca: la fa sempre la mamma. Oggi la mamma non sta bene: sta seduta.', 'But we’ve got a problem. The pumpkin cake: Mum always makes it. Today Mum isn’t well: she’s sitting down.',
           { 'abbiamo un problema':'we’ve got a problem', 'la fa sempre la mamma':'Mum always makes it', 'non sta bene':'isn’t well', 'sta seduta':'is sitting down' }),
         D2A4AB('Sto bene, sto bene! Ma sono vecchia. Mattia cucina, e io dico la ricetta.', 'I’m fine, I’m fine! But I’m old. Mattia cooks, and I’ll say the recipe.', { 'sono vecchia':'I’m old', 'Mattia cucina':'Mattia cooks', 'dico la ricetta':'I’ll say the recipe' }),
@@ -29376,7 +29412,13 @@ const D2A4A_SCRIPT = convoScript({
         hint:'Where does the knife go: right or left of the plate?', strong:'<b>A destra</b> + of the plate.' } },
       { wait:true, say:[D2A4AL('d2a-berto', 'Ecco i frutti dell’orto: i cachi, le mele… e i carciofi? No, quelli in primavera!', 'Here are the garden’s fruits: persimmons, apples… and the artichokes? No, those are in spring!',
         { 'i frutti dell’orto':'the garden’s fruits', 'i carciofi':'the artichokes', 'in primavera':'in spring' }),
-        { sys:'🌱 <i>I frutti</i>: what a tree or a garden gives; <i>la frutta</i> (Lesson 4): fruit in general.' }] },
+        { sys:'🌱 <i>I frutti</i>: what a tree or a garden gives; <i>la frutta</i> (Lesson 4): fruit in general.' },
+        D2A4AR('Ah, {Me}: Berto, mio marito.', 'Ah, {Me}: Berto, my husband.', { 'mio marito':'my husband' })] },
+      { sayit:{ en:'Nice to meet you, Berto! I’m {Me}.', answer:'piacere berto? , sono|michiamo me', parts:'commas',
+        pieces:'piacere buongiorno ciao berto sono michiamo me',
+        fill:D2A4AL('d2a-berto', 'Piacere! Lei è {Me}, vero?', 'Nice to meet you! You’re {Me}, aren’t you?'),
+        reply:[D2A4AL('d2a-berto', 'Piacere mio! E grazie per la spesa!', 'The pleasure’s mine! And thanks for the shopping!')],
+        hint:'Rosanna’s husband: tell him you’re pleased to meet him, and your name.', strong:'<b>Piacere</b>, <b>Berto</b>! <b>Sono</b> + your name.' } },
       { say:[{ sys:'⏲️ Forty minutes. Nonna Bruna calls from the kitchen: the cake is out of the oven!' }] },
       { end:true } ] },
     /* ---------- Scene 5 · tasting (the kitchen) ---------- */
@@ -29480,9 +29522,9 @@ D2A_FLOW[D2A4A_ID] = {
     const st = d2aStep(D2A4A_ID); if (!d2aLive(D2A4A_ID) || d2aDoneN(D2A4A_ID)) return;
     const key = 'a4a:' + st + ':' + S.scene; if (D2A.placed === key) return; D2A.placed = key;
     if (st === 'barca' && d2aSP()){ const q = D2A4A_TOPA_SPOT(); d2aPut(NPC.nives, { x:q.x + 1.2 * VZ_M, y:q.y - 0.3 * VZ_M }, { x:1, y:0 }); }
-    if (S.scene === 'vz-d2a-cucina' && st !== 'tavola') d2aPut(NPC.nives, d2a4aRoom('vz-d2a-cucina', 4.6, 4.3), { x:0, y:-1 });
+    if (S.scene === 'vz-d2a-cucina' && st !== 'tavola') d2aPut(NPC.nives, d2a4aRoom('vz-d2a-cucina', ...D2A_CUCINA.nives), { x:0, y:-1 });
     if (S.scene === 'vz-d2a-orto' && st === 'tavola'){ d2aPut(NPC.nives, d2a4aRoom('vz-d2a-orto', 9.6, 3.9), { x:-1, y:0 }); d2aPut(NPC['d2a-rosanna'], d2a4aRoom('vz-d2a-orto', 7.6, 3.7), { x:0, y:1 }); }
-    if (S.scene === 'vz-d2a-cucina' && st !== 'tavola') d2aPut(NPC['d2a-rosanna'], d2a4aRoom('vz-d2a-cucina', 5.6, 2.6), { x:0, y:1 });
+    if (S.scene === 'vz-d2a-cucina' && st !== 'tavola') d2aPut(NPC['d2a-rosanna'], d2a4aRoom('vz-d2a-cucina', ...D2A_CUCINA.rosanna), { x:0, y:1 });
   },
   door(d){
     const st = d2aStep(D2A4A_ID);
@@ -29528,10 +29570,12 @@ d2Node({ id:'d2-a3b', branch:'a', parent:'d2-a2', depth:3, doc:'a3b-bepi-e-le-li
   title:"Bepi e le lire", en:"Money then: Gigi’s old sign, the lire and Bepi’s debt",
   person:{ name:'Il signor Bepi e Toni', npc:'bepi' },
   place:{ name:'il bacaro, Campo Santa Maria Formosa', vzd:'sanmarco', point:'bacaro', labelAt:[-72, -14] },
-  start:{ name:"Nives’s stall, the Erberia", npc:'nives', who:'Nives', line:{ it:'Bepi… Gli porti questo.', en:'Bepi… Take him this.' } },
+  start:{ name:"Nives’s stall, the Erberia", vzd:'sanpolo', point:'poi-p4', labelAt:[-56, -18], npc:'nives', who:'Nives', line:{ it:'Bepi… Gli porti questo.', en:'Bepi… Take him this.' } },
   where:"It starts at <b>Nives’s stall</b>: her father’s old price sign. Then the <b>bacaro</b> in Campo Santa Maria Formosa (Castello, over the Rialto): <b>Bepi</b> and <b>Toni</b>.",
   altra:['d2-a3a'],      // L'altra pista: this node's variant when one of these is done first (d2Altra('d2-a3b'))
   soon:true });
+/* (start.vzd and point: the start is in San Polo, at Nives's stall; without them the start took the place's San Marco and its bacaro (the pin, and the
+   Lesson test drive put you there: the playtest of 28 Nov)) */
 
 /* ===== units/venezia/tree/d2-a3b/content.js ===== */
 /* District 2 · A3b · Bepi e le lire (branch A, level 3, under A2; the script: docs/lessons/venezia/scripts/d2/a3b-bepi-e-le-lire.md, approved as written).
@@ -29842,10 +29886,12 @@ d2Node({ id:'d2-a4b', branch:'a', parent:'d2-a3b', depth:4, doc:'a4b-bepi-viene'
   title:"Bepi viene alla festa", en:"Inviting: Nives’s message, and Bepi talked round",
   person:{ name:'Il signor Bepi e Toni', npc:'bepi' },
   place:{ name:'il bacaro, Campo Santa Maria Formosa', vzd:'sanmarco', point:'bacaro', labelAt:[-72, -14] },
-  start:{ name:"Nives’s stall, the Erberia", npc:'nives', who:'Nives', line:{ it:'Allora, {Me}: a Bepi dica così.', en:'So, {Me}: tell Bepi this.' } },
+  start:{ name:"Nives’s stall, the Erberia", vzd:'sanpolo', point:'poi-p4', labelAt:[-56, -18], npc:'nives', who:'Nives', line:{ it:'Allora, {Me}: a Bepi dica così.', en:'So, {Me}: tell Bepi this.' } },
   where:"It starts at <b>Nives’s stall</b>: her message for Bepi. Then the <b>bacaro</b>: Bepi and Toni. Level 4: typed, listening first.",
   altra:['d2-a4a'],      // L'altra pista: this node's variant when one of these is done first (d2Altra('d2-a4b'))
   soon:true });
+/* (start.vzd and point: the start is in San Polo, at Nives's stall; without them the start took the place's San Marco and its bacaro (the pin, and the
+   Lesson test drive put you there: the playtest of 28 Nov)) */
 
 /* ===== units/venezia/tree/d2-a4b/content.js ===== */
 /* District 2 · A4b · Bepi viene alla festa (branch A, level 4, under A3b; the script: docs/lessons/venezia/scripts/d2/a4b-bepi-viene.md, approved as written).
@@ -29881,7 +29927,7 @@ const D2A4B_FRASI = d2aFrasi(D2A4B_ID, [
   { key:'la invito', label:'La invito alla festa', words:'la invito alla festa', en:'I’m inviting you to the party (polite)' },
 ]);
 const D2A4B_HOWTO = { title:'Invitare: La invito, andiamo insieme', html:`
-  <p><b>Invitare qualcuno a…</b>: <i>La invito <b>alla</b> festa · Nives <b>La</b> invita</i> (La: you, polite; Bepi, to you). <b>Venire / andare con</b>: <i>Venga con noi! · Andiamo insieme, con la barca di Gigi.</i></p>
+  <p><b>Invitare qualcuno a…</b>: <i>La invito <b>alla</b> festa · Nives <b>La</b> invita</i> (La: you, polite; Bepi, to you). <i>Invitare</i> takes a direct object (<i>invitare qualcuno</i>), so polite “you” is <b>La</b>; <b>Le</b> is “to you”, with verbs that take <i>a</i>: <i>Le dico · Le telefono</i> (dire, telefonare <b>a</b> qualcuno). <b>Venire / andare con</b>: <i>Venga con noi! · Andiamo insieme, con la barca di Gigi.</i></p>
   <p><b>Frequentare</b> takes the place straight after it: <i>frequento il bacaro</i> (no <i>a</i>); with people: <i>frequenta la gente</i>.</p>
   <p><b>L’ospite</b>: the guest (and the host): <i>Lei è il suo ospite</i>. <b>Accogliere</b>: to welcome: <i>sua cugina accoglie tutti</i>. <b>Partecipare a</b>: <i>partecipo alla festa</i>.</p>
   <p class="hb-small">The other words of the family: <i>la visita, visitare, ospitare, assieme</i> (in the dictionary).</p>` };
@@ -29895,10 +29941,11 @@ const D2A4B_STUDY = {
         ['Sua cugina accoglie tutti.', 'Her cousin welcomes everyone.'], ['Andiamo insieme, con la barca di Gigi.', 'We’ll go together, in Gigi’s boat.'], ['Lei frequenta il bacaro ogni giorno.', 'You go to the bacaro every day.']].map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</table>` },
   ],
   phrasesTitle:'What you’ll say',
-  phrases:[['Nives La invita alla festa.', 'Nives invites you to the party.', 'La: Lei.'], ['Andiamo insieme.', 'We’ll go together.', ''], ['Lei frequenta il bacaro!', 'You go to the bacaro!', 'no a.']],
+  phrases:[['Nives La invita alla festa.', 'Nives invites you to the party.', 'La: Lei, the direct object (invitare qualcuno); not Le, “to you” (Le dico).'], ['Andiamo insieme.', 'We’ll go together.', ''], ['Lei frequenta il bacaro!', 'You go to the bacaro!', 'no a.']],
   vocab:[{ group:'Invitare', words:D2A4B_WORDS }],
   exercises:[
-    { type:'type', q:'Type it: "Nives invites you (polite) to the party."', answer:'Nives La invita alla festa', accept:['nives la invita alla festa'], why:'Nives La invita alla festa.', nudge:'La + invita + alla festa.' },
+    { type:'type', q:'Type it: "Nives invites you (polite) to the party." (invitare qualcuno: “you” is the direct object)', answer:'Nives La invita alla festa', accept:['nives la invita alla festa'],
+      why:'Nives La invita alla festa. Invitare qualcuno takes a direct object, so polite “you” is La (as La vedo, La aspetto). Le is “to you”, for verbs with a: Le dico, Le telefono (dire, telefonare a qualcuno).', nudge:'La + invita + alla festa.' },
     { type:'type', q:'Type it: "together"', answer:'insieme', accept:['insieme', 'assieme'], why:'Insieme (or assieme).', nudge:'in…' },
     { type:'mc', q:'«Lei è il suo ___.» (You are her guest.)', opts:['ospite', 'gruppo', 'invito'], a:0, why:'L’ospite: the guest.', nudge:'At someone’s party.' },
     { type:'mc', q:'«Sua cugina ___ tutti.» (welcomes)', opts:['accoglie', 'frequenta', 'partecipa'], a:0, why:'Accogliere: accoglie.', nudge:'Welcomes.' },
@@ -29906,7 +29953,8 @@ const D2A4B_STUDY = {
     { type:'mc', q:'«Frequento ___ bacaro.»', opts:['il', 'al', 'nel'], a:0, why:'Frequentare + the place, no a: frequento il bacaro.', nudge:'No preposition.' },
     { type:'mc', q:'«Posso ___ anch’io?» (join in)', opts:['partecipare', 'frequentare', 'accogliere'], a:0, why:'Partecipare: to join in.', nudge:'Take part.' },
     { type:'mc', q:'Toni: «Mi piace la ___!» (company)', opts:['compagnia', 'gruppo', 'visita'], a:0, why:'La compagnia: being with others.', nudge:'In company.' },
-    { type:'mc', q:'«La ___ alla festa.» (I invite you, polite)', opts:['invito', 'frequento', 'accolgo'], a:0, why:'Invitare: la invito.', nudge:'Invite.' },
+    { type:'mc', q:'«La ___ alla festa.» (I invite you, polite: invitare qualcuno, so La, the direct object)', opts:['invito', 'frequento', 'accolgo'], a:0,
+      why:'Invitare: La invito (invitare qualcuno: the direct object, La). Le would be “to you”: Le dico, Le telefono.', nudge:'Invite.' },
     { type:'mc', q:'«Andiamo ___.» (together)', opts:['insieme', 'gruppo', 'ospite'], a:0, why:'Insieme.', nudge:'Together.' },
     { type:'mc', q:'Bepi: «Io non ___ più nessuno.» (I don’t see anyone any more)', opts:['frequento', 'invito', 'partecipo'], a:0, why:'Frequentare: to see people, often.', nudge:'Go to, see often.' },
     { type:'order', q:'Build it: "We’ll go together, in Gigi’s boat."', tiles:['Andiamo', 'insieme', 'con la barca', 'di Gigi', 'Vado'], answer:'andiamo insieme con la barca di gigi', why:'Andiamo insieme, con la barca di Gigi.', nudge:'We go: andiamo.' },
@@ -30227,7 +30275,7 @@ function d2afCross(){
 /* where everyone is on the day: the orto's long table (the party), the kitchen (Sunday) */
 const D2AF_SEATS = { 'd2a-rosanna':[5.7, 1.5], 'd2a-berto':[7.0, 1.5], 'd2a-bruna':[8.3, 1.5], 'd2a-mattia':[9.6, 1.5], 'nives':[6.3, 3.6], bepi:[7.6, 3.6], toni:[8.9, 3.6],
   'd2a-ospite1':[10.6, 1.5], 'd2a-ospite2':[5.5, 3.6], 'd2a-ospite3':[10.2, 3.6], 'd2a-ospite4':[11.3, 3.6] };
-const D2AF_SUNDAY = { 'd2a-rosanna':[5.6, 2.6], 'd2a-mattia':[3.7, 1.1], 'nives':[4.6, 4.3], bepi:[6.2, 4.3] };
+const D2AF_SUNDAY = { 'd2a-rosanna':D2A_CUCINA.rosanna, 'd2a-mattia':D2A_CUCINA.mattia, 'nives':D2A_CUCINA.nives, bepi:D2A_CUCINA.bepi };
 const d2afGuests = () => ['d2a-ospite1', 'd2a-ospite2', 'd2a-ospite3', 'd2a-ospite4'];
 const d2afParty = () => d2afR().step === 'festa', d2afSunday = () => d2afR().step === 'domenica';
 const d2afBoat = () => ['barca', 'barca2'].includes(d2afR().step);
@@ -56315,13 +56363,17 @@ function vzRoute(a, b){
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let c = 0; for (;;){ const l = 2 * c + 1, r = l + 1; let m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return top; };
   G[s0] = 0; push(h(s0), s0);
   const done = new Uint8Array(gw * gh);
+  /* a node with less room than the straightening wants (VZ.clear 20, below) costs a little more, so the walk keeps to the middle
+     of a calle where there is room: hugging a wall, no leg up a narrow calle was clear and a 3-m calle became one leg a node
+     (the hotel → the campiello with the well: 80 legs for 48 m, a keyboard walk of 340 s); 0 unknown, 1 roomy, 2 tight */
+  const room = new Uint8Array(gw * gh), tight = k => { if (!room[k]){ const x = k % gw; room[k] = VZ.clear((x + 0.5) * s, ((k - x) / gw + 0.5) * s, 20) ? 1 : 2; } return room[k] === 2; };
   while (heap.length){
     const [, k] = pop(); if (k === s1) break; if (done[k]) continue; done[k] = 1;
     const x = k % gw, y = (k - x) / gw;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
       if (!dx && !dy) continue; const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= gw || v >= gh) continue;
       const kk = v * gw + u; if (!g[kk] || (dx && dy && (!g[y * gw + u] || !g[v * gw + x]))) continue;
-      const c = G[k] + (dx && dy ? 1.414 : 1); if (c < G[kk]){ G[kk] = c; from[kk] = k; push(c + h(kk), kk); }
+      const c = G[k] + (dx && dy ? 1.414 : 1) * (tight(kk) ? 1.5 : 1); if (c < G[kk]){ G[kk] = c; from[kk] = k; push(c + h(kk), kk); }
     }
   }
   if (!isFinite(G[s1])) return { ok:false, from:A, to:B };
@@ -59086,6 +59138,9 @@ function giroStep(dt){
     if (T.phi >= Math.PI / 2){ const b = G.leg + 1, J = T.e.jn; giroOffsets(C, b, T.z0 + T.r * Math.PI / 2 - (J.Ha - 8)); G.leg = b; G.turn = null; G.heading = C.legs[b].hd; T.e.done = true; } }
   { const sg = G.sight && G.sight.open ? G.sight.e.side * (G.follow > 0.5 ? 0.42 : 0.24) : 0; G.look = (G.look || 0) + (sg - (G.look || 0)) * Math.min(1, dt * 2.2); }
   G.heading = G.turn ? C.legs[G.leg].hd + G.turn.e.jn.s * G.turn.phi * 180 / Math.PI : C.legs[G.leg].hd;
+  /* (tests: __debug.giroTrace(true) records every frame of every swing, [turn no., heading, degrees turned], and the frame after it:
+     a test polling __dbg() from outside saw too few frames of a 2-s swing on a slow page to tell a gradual turn from a cut) */
+  if (G.trace){ const T = G.turn, e = T ? T.e : G.traceE; if (e) G.trace.push([C.ev.filter(q => q.k === 'turn').indexOf(e) + 1, Math.round(G.heading * 10) / 10, T ? Math.round(T.phi * 180 / Math.PI) : 90]); G.traceE = T ? T.e : null; }
   if (G.phase === 'end'){ if (G.v < 0.05 && !G.endAt) G.endAt = G.t; if (G.endAt && G.t - G.endAt > 1.4) giroResult(); return; }
   const bow = G.pos + GZ.BOW, lead = GZ.LEAD * GZ.V;
   for (const e of C.ev){
@@ -59246,6 +59301,8 @@ Object.assign(window.__debug, {
   /* the ride from where you are (o.npc: the gondolier whose ride it is; o.short: a shorter course; o.seed), unlocked or not */
   giro(o = {}){ const n = o.npc ? NPC[o.npc] : NPCS.filter(q => q.gondola && activeNpcs().includes(q)).sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0]; return giroStart(n || null, o); },
   giroGo(){ giroGo(); return GIRO.phase; },
+  /* the swings' frames (see giroStep): on → a fresh record; no argument → the record */
+  giroTrace(on){ if (on === undefined) return GIRO.trace ? GIRO.trace.slice() : null; GIRO.trace = on ? [] : null; GIRO.traceE = null; return true; },
   giroQuit(){ giroQuit(true); return true; },
   /* review shots: on to just before the nth beat of a kind (the beats before it left out, unscored) */
   giroTo(k, n = 0, ahead = 1.4){ const G = GIRO, C = G.course; if (!C) return false; const e = C.ev.filter(q => q.k === k)[n]; if (!e) return false;
@@ -60894,8 +60951,9 @@ Object.assign(window.__debug, {
 /* District 2 · branch A: the branch's places (world phase, after world/districts-data.js … flood.js; drawn by tree/d2-a/render.js).
    - A3a's three shops on the Rialto, each a room (world/roomkinds.js vzRoomKind 'shop', dressed here) behind a door put on a house front of San Polo's
      when the district is first built (as world/d1places.js does in San Marco: the sketch and its fingerprint unchanged): Panificio Franca and
-     Pastificio Renzo on the Ruga degli Orefici (its north side, from the market towards San Giacomo), Cantina Dario on the market square, facing the
-     Erberia. The houses' shop windows are given the shop's goods (bread, pasta, wine) and the door a board with its name.
+     Pastificio Renzo on the Ruga degli Orefici (its north side, from the market towards San Giacomo), Cantina Dario on Campo San Giacomo, on the
+     house just west of San Giacometto's front (the playtest of 28 Nov: it was on a house under that front, its door drawn as the church's and its
+     window hidden behind the portico; now a shopfront of its own, in plain view). The houses' shop windows are given the shop's goods (bread, pasta, wine) and the door a board with its name.
    - The topa, la Gigia: Nives's father's boat, moored at the fondamenta just north of the Rialto Mercato pontoon (a door on the quay: E · Sali; the
      story's door hook takes it: A4a's crossing, the party's), drawn on the water by render.js.
    - The farm on Sant'Erasmo (no island on any sketch: two rooms, reached by the Gigia): l'orto (the vegetable garden in front of the farmhouse, the
@@ -60907,7 +60965,7 @@ const D2A_SHOPS = [
     kind:{ key:'d2aforno', sign:'PANIFICIO FRANCA', goods:'bread', icon:'bread', cols:['#e3b06a', '#c98d62', '#f7e0b0', '#b5763a'] } },
   { id:'d2a-pasta', to:'vz-d2a-pasta', name:'Pastificio Renzo', at:[5112, 1464], sign:'PASTIFICIO RENZO', sub:'pasta fresca',
     kind:{ key:'d2apasta', sign:'PASTIFICIO RENZO', goods:'bread', icon:'bread', cols:['#f2d98a', '#e8c35a', '#f7ecc0', '#d9b45a'] } },
-  { id:'d2a-cantina', to:'vz-d2a-cantina', name:'Cantina Dario', at:[5884, 960], sign:'CANTINA DARIO', sub:'vino sfuso',
+  { id:'d2a-cantina', to:'vz-d2a-cantina', name:'Cantina Dario', at:[5499, 960], sign:'CANTINA DARIO', sub:'vino sfuso',
     kind:{ key:'d2acantina', sign:'CANTINA DARIO', goods:'glass', icon:'vase', cols:['#2e5a2e', '#7a1a2a', '#c9a24a', '#3a4a2a'] } },
 ];
 /* the Gigia at the quay (district px): its middle on the water, its length along the quay; the door on the stone beside it */
@@ -60950,15 +61008,21 @@ VZ_ROOM_KINDS.d2aorto = o => ({ w:13, d:8, wall:3.6, zones:[{ x0:0, x1:13, floor
   people:{} });
 VZ_ROOMS['vz-d2a-orto'] = vzRoomKind('d2aorto', { title:'L’orto della fattoria', sub:'Sant’Erasmo · la pergola', door:'d2a-topa', seed:1811, district:'sanpolo',
   people:{ 'd2a-berto':{ x:2.6, y:4.6, approach:{ x:3.6, y:5.0 }, post:true } } });
+/* the farm kitchen: a 'flat' made bigger, 12 × 8 m (the playtest of 28 Nov: at the kind's 9 × 6 m, Nives in front of the table and Mattia behind it
+   closed both ways past it, and Rosanna and nonna Bruna could not be walked to): the table in the middle with a walk all round it, Mattia at the stove
+   (left), Nives behind the table by the window, Rosanna past the table's right end, nonna Bruna in her armchair (right), the door at the bottom left and the
+   bottom of the room free from it to everyone */
 VZ_ROOMS['vz-d2a-cucina'] = vzRoomKind('flat', { title:'La cucina della fattoria', sub:'Sant’Erasmo · la stufa a legna', door:'d2a-topa', seed:1812, district:'sanpolo',
-  set:{ cucina:{ kind:'d2astove', it:'la stufa', en:'the wood stove, and the oven in it' }, finestra:{ view:'d2acampi', en:'the window: the fields, the lagoon beyond' },
-    quadro:{ scene:'regata', it:'la foto', en:'the photo: Gigi and his topa, long ago' }, tavola:{ places:4, it:'la tavola', en:'the kitchen table' } },
-  props:[{ id:'zucca', kind:'d2apumpkin', on:'tavola', x:2.9, y:2.6, w:1.5, d:0.8, h:0.76, solid:false, it:'la zucca', en:'the pumpkin, from Nives’s stall; the eggs, the milk' },
-    { id:'ricettario', kind:'none', on:'credenza', x:5.4, y:0.1, w:0.6, d:0.35, h:0.95, solid:false, look:false }],
+  set:{ cucina:{ kind:'d2astove', it:'la stufa', en:'the wood stove, and the oven in it' }, finestra:{ view:'d2acampi', en:'the window: the fields, the lagoon beyond', x:4.4 },
+    credenza:{ x:7.4 }, foto:{ x:7.5 }, quadro:{ scene:'regata', it:'la foto', en:'the photo: Gigi and his topa, long ago', x:7.7 }, orologio:{ x:10.9 },
+    tavola:{ places:4, it:'la tavola', en:'the kitchen table', x:4.2, y:2.6 }, poltrona:{ x:10.2, y:4.8 } },
+  props:[{ id:'zucca', kind:'d2apumpkin', on:'tavola', x:4.7, y:2.7, w:1.5, d:0.8, h:0.76, solid:false, it:'la zucca', en:'the pumpkin, from Nives’s stall; the eggs, the milk' },
+    { id:'ricettario', kind:'none', on:'credenza', x:7.5, y:0.1, w:0.6, d:0.35, h:0.95, solid:false, look:false }],
   omit:['radio'],
-  people:{ 'd2a-bruna':{ x:8.05, y:4.0, approach:{ x:7.0, y:4.6 }, post:true }, 'd2a-rosanna':{ x:5.6, y:2.6, approach:{ x:5.6, y:3.9 }, post:true },
-    'd2a-mattia':{ x:3.7, y:1.1, approach:{ x:3.7, y:2.2 }, post:true } } });
-VZ_ROOMS['vz-d2a-cucina'].zones = [{ x0:0, x1:9, floor:'cotto', wall:'d2acalce' }];
+  people:{ 'd2a-bruna':{ x:10.65, y:5.2, approach:{ x:10.6, y:6.5 }, post:true }, 'd2a-rosanna':{ x:D2A_CUCINA.rosanna[0], y:D2A_CUCINA.rosanna[1], approach:{ x:8.6, y:4.8 }, post:true },
+    'd2a-mattia':{ x:D2A_CUCINA.mattia[0], y:D2A_CUCINA.mattia[1], approach:{ x:1.8, y:2.7 }, post:true } } });
+Object.assign(VZ_ROOMS['vz-d2a-cucina'], { w:12, d:8, spawn:{ x:1.2, y:7.0 } });
+VZ_ROOMS['vz-d2a-cucina'].zones = [{ x0:0, x1:12, floor:'cotto', wall:'d2acalce' }];
 /* the kitchen's way out is the orto (back to its farmhouse door), not the boat */
 VZ_ROOMS['vz-d2a-cucina'].exit = { id:'cucina-exit', x:0.7, w:1.0, to:'vz-d2a-orto' };
 ['vz-d2a-forno', 'vz-d2a-pasta', 'vz-d2a-cantina', 'vz-d2a-orto', 'vz-d2a-cucina'].forEach(vzRoomScene);
@@ -60996,8 +61060,17 @@ function d2aPlace(){
     return P;
   };
 }
+/* what stands over a shop's front, if anything (the playtest of 28 Nov: Dario's was under San Giacometto's front): a front prop (San Giacometto's, San
+   Vidal's…: x and w, its foot y) or a landmark whose footprint reaches the door */
+function d2aShopUnder(D){
+  const T = VZ_TILE, out = [];
+  (VZ.props || []).forEach(p => { if (p.w && p.kind !== 'blocco' && Math.abs(p.y - D.y) <= T && D.x > p.x - p.w / 2 - 8 && D.x < p.x + p.w / 2 + 8) out.push(p.kind); });
+  (VZ.landmarks || []).forEach(l => { if (D.x > l.x - 8 && D.x < l.x + l.w + 8 && D.y > l.y - T && D.y < l.y + l.h + T) out.push(l.id); });
+  return out;
+}
 Object.assign(window.__debug, {
-  d2aPlaces:() => ({ shops:D2A_SHOPS.map(D => ({ id:D.id, x:D.x, y:D.y, missing:!!D.missing, kind:D.house ? D.house.shopKind && D.house.shopKind.key : null })), topa:{ ...D2A_TOPA },
+  d2aPlaces:() => ({ shops:D2A_SHOPS.map(D => ({ id:D.id, x:D.x, y:D.y, missing:!!D.missing, kind:D.house ? D.house.shopKind && D.house.shopKind.key : null,
+      win:!!(D.house && D.house.shopWin), under:D.x !== undefined ? d2aShopUnder(D) : null })), topa:{ ...D2A_TOPA },
     doors:VZ.doors.filter(d => /^d2a/.test(d.id)).map(d => ({ id:d.id, x:d.x, y:d.y })), rooms:Object.keys(VZ_ROOMS).filter(k => /d2a/.test(k)) }),
 });
 
